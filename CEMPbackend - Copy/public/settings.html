@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Portal Settings — The Kinetic Pulse</title>
+<script src="tailwind-offline.js"></script>
+<link rel="stylesheet" href="fonts.css">
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface-container-low":"#f9edff","primary":"#6a1cf6","primary-fixed-dim":"#a07dff",
+          "on-surface":"#38274c","surface-container":"#f3e2ff","secondary":"#00675d",
+          "primary-container":"#ac8eff","on-primary-fixed":"#000000","on-surface-variant":"#67537c",
+          "background":"#fdf3ff","on-primary":"#f7f0ff","surface":"#fdf3ff",
+          "outline-variant":"#bba4d2","surface-container-highest":"#ebd4ff",
+          "surface-container-lowest":"#ffffff","surface-container-high":"#efdbff",
+          "error":"#b41340","secondary-container":"#4af8e3","on-secondary-container":"#005b51"
+        },
+        fontFamily:{"headline":["Plus Jakarta Sans"],"body":["Manrope"],"label":["Manrope"]},
+        borderRadius:{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},
+      }
+    }
+  }
+</script>
+<style>
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
+  .asymmetric-gradient{background:linear-gradient(135deg,#6a1cf6 0%,#ac8eff 100%);}
+  body{background:#fdf3ff;color:#38274c;font-family:'Manrope',sans-serif;}
+  h1,h2,h3{font-family:'Plus Jakarta Sans',sans-serif;}
+
+  /* ── dark mode body ── */
+  .dark body,.dark{background:#0f0820;color:#f7f0ff;}
+  .dark .card{background:rgba(255,255,255,0.04);border-color:rgba(160,125,255,0.15);}
+  .dark .nav-header{background:rgba(15,8,32,0.85);}
+  .dark .sidebar{background:#130a22;}
+  .dark .field-value{background:rgba(255,255,255,0.06);color:#e8d8ff;}
+  .dark .section-label{color:#a07dff;}
+  .dark .toggle-bg.on{background:#6a1cf6;}
+  .dark footer{background:#130a22;}
+
+  /* ── Card ── */
+  .card{
+    background:#fff;border-radius:20px;
+    border:1px solid rgba(187,164,210,0.2);
+    box-shadow:0 2px 20px rgba(56,39,76,0.06);
+    transition:box-shadow 0.2s;
+  }
+  .card:hover{box-shadow:0 4px 32px rgba(106,28,246,0.09);}
+
+  /* ── Profile field ── */
+  .field-value{
+    background:#f9edff;border-radius:14px;
+    padding:14px 18px;font-size:0.95rem;
+    color:#38274c;transition:background 0.2s;
+    border:1.5px solid transparent;
+  }
+  .field-value.editable:focus{
+    outline:none;border-color:#6a1cf6;background:#fff;
+    box-shadow:0 0 0 3px rgba(106,28,246,0.12);
+  }
+
+  /* ── Toggle switch ── */
+  .toggle-wrap{position:relative;width:52px;height:28px;cursor:pointer;flex-shrink:0;}
+  .toggle-wrap input{opacity:0;width:0;height:0;position:absolute;}
+  .toggle-bg{
+    position:absolute;inset:0;border-radius:9999px;
+    background:#d4c4f0;transition:background 0.25s;
+  }
+  .toggle-bg.on{background:#6a1cf6;}
+  .toggle-knob{
+    position:absolute;top:4px;left:4px;
+    width:20px;height:20px;border-radius:50%;
+    background:#fff;transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow:0 1px 4px rgba(0,0,0,0.2);
+  }
+  .toggle-bg.on + .toggle-knob{transform:translateX(24px);}
+
+  /* ── Theme card selector ── */
+  .theme-card{
+    border-radius:16px;border:2px solid transparent;
+    cursor:pointer;overflow:hidden;
+    transition:all 0.2s ease;position:relative;
+  }
+  .theme-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(106,28,246,0.15);}
+  .theme-card.selected{border-color:#6a1cf6;}
+  .theme-card .check{
+    position:absolute;top:10px;right:10px;
+    width:22px;height:22px;border-radius:50%;
+    background:#6a1cf6;display:none;
+    align-items:center;justify-content:center;
+  }
+  .theme-card.selected .check{display:flex;}
+
+  /* ── Light theme preview ── */
+  .preview-light{background:#f9edff;padding:14px;}
+  .preview-light .bar{height:8px;border-radius:4px;margin-bottom:6px;}
+  .preview-light .bar-1{background:#e8d4ff;width:60%;}
+  .preview-light .bar-2{background:#dcc4f8;width:80%;}
+  .preview-light .chips{display:flex;gap:6px;margin-top:8px;}
+  .preview-light .chip{height:20px;border-radius:6px;background:#c8a8f4;}
+  .preview-light .chip-1{width:40px;}
+  .preview-light .chip-2{width:50px;}
+  .preview-light .chip-3{width:35px;}
+
+  /* ── Dark theme preview ── */
+  .preview-dark{background:#1a0e30;padding:14px;}
+  .preview-dark .bar{height:8px;border-radius:4px;margin-bottom:6px;}
+  .preview-dark .bar-1{background:#3d2070;width:60%;}
+  .preview-dark .bar-2{background:#2d1560;width:80%;}
+  .preview-dark .chips{display:flex;gap:6px;margin-top:8px;}
+  .preview-dark .chip{height:20px;border-radius:6px;background:#5c2fbf;}
+  .preview-dark .chip-1{width:40px;}
+  .preview-dark .chip-2{width:50px;}
+  .preview-dark .chip-3{width:35px;}
+
+  /* ── Layout button ── */
+  .layout-btn{
+    flex:1;padding:10px 0;border-radius:12px;font-weight:700;font-size:0.82rem;
+    font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:all 0.2s;
+    border:2px solid transparent;background:#f3e2ff;color:#67537c;
+  }
+  .layout-btn.active{background:linear-gradient(135deg,#6a1cf6,#ac8eff);color:#fff;box-shadow:0 4px 14px rgba(106,28,246,0.25);}
+  .layout-btn:hover:not(.active){background:#ebd4ff;}
+
+  /* ── Security card ── */
+  .security-card{
+    background:linear-gradient(135deg,#b70047 0%,#7b0032 100%);
+    border-radius:20px;color:#fff;padding:28px;
+  }
+
+  /* ── Toast ── */
+  #toast{
+    position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);
+    background:#38274c;color:#f7f0ff;padding:13px 24px;border-radius:9999px;
+    font-size:0.88rem;font-weight:600;box-shadow:0 8px 32px rgba(56,39,76,0.25);
+    transition:transform 0.35s cubic-bezier(0.16,1,0.3,1);z-index:9999;
+    display:flex;align-items:center;gap:8px;white-space:nowrap;
+  }
+  #toast.show{transform:translateX(-50%) translateY(0);}
+  #toast.success{background:#00675d;}
+  #toast.error{background:#b41340;}
+
+  /* ── Password modal ── */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(56,39,76,0.5);backdrop-filter:blur(6px);z-index:998;display:none;}
+  .modal-backdrop.open{display:flex;align-items:center;justify-content:center;}
+  .modal-box{background:#fff;border-radius:24px;padding:36px;width:100%;max-width:420px;box-shadow:0 24px 64px rgba(56,39,76,0.2);animation:modalIn 0.3s cubic-bezier(0.16,1,0.3,1);}
+  .dark .modal-box{background:#1e1040;border:1px solid rgba(160,125,255,0.2);}
+  @keyframes modalIn{from{opacity:0;transform:scale(0.94) translateY(16px);}to{opacity:1;transform:scale(1) translateY(0);}}
+
+  /* ── Kinetic input ── */
+  .kinetic-input{
+    width:100%;background:#f9edff;border:1.5px solid transparent;
+    border-radius:12px;padding:13px 16px;font-family:'Manrope',sans-serif;
+    font-size:0.9rem;color:#38274c;outline:none;transition:all 0.2s;
+  }
+  .kinetic-input:focus{background:#fff;border-color:#6a1cf6;box-shadow:0 0 0 3px rgba(106,28,246,0.1);}
+  .dark .kinetic-input{background:rgba(255,255,255,0.06);color:#f7f0ff;}
+  .dark .kinetic-input:focus{background:rgba(255,255,255,0.1);border-color:#ac8eff;}
+
+  /* ── Stagger entrance ── */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  .fade-up{animation:fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) both;}
+  .fade-up-1{animation-delay:0.05s;}
+  .fade-up-2{animation-delay:0.12s;}
+  .fade-up-3{animation-delay:0.19s;}
+  .fade-up-4{animation-delay:0.26s;}
+  .fade-up-5{animation-delay:0.33s;}
+
+  /* ── Sidebar ── */
+  .sidebar{background:#f9edff;transition:background 0.3s;}
+  .nav-header{background:rgba(253,243,255,0.85);transition:background 0.3s;}
+
+  /* ── Compact sidebar mode ── */
+  body.compact-sidebar .sidebar .nav-label{display:none;}
+  body.compact-sidebar .sidebar aside{width:72px;}
+  body.compact-sidebar main{padding-left:72px;}
+
+  /* ── Section label ── */
+  .section-label{font-size:0.7rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#836e99;font-family:'Plus Jakarta Sans',sans-serif;}
+
+  @keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ── Toast ─────────────────────────────────────────────────────── -->
+<div id="toast">
+  <span id="toastIcon" class="material-symbols-outlined" style="font-size:18px">check_circle</span>
+  <span id="toastText"></span>
+</div>
+
+<!-- ── Password Modal ─────────────────────────────────────────────── -->
+<div id="pwdModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-xl font-bold font-headline">Update Password</h3>
+      <button id="closeModal" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-container-high transition-all">
+        <span class="material-symbols-outlined text-on-surface-variant" style="font-size:18px">close</span>
+      </button>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label class="section-label mb-2 block">Current Password</label>
+        <div class="relative">
+          <input id="currentPwd" type="password" class="kinetic-input pr-12" placeholder="Enter current password"/>
+          <button type="button" class="toggle-pwd-btn absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors">
+            <span class="material-symbols-outlined" style="font-size:20px">visibility</span>
+          </button>
+        </div>
+      </div>
+      <div>
+        <label class="section-label mb-2 block">New Password</label>
+        <div class="relative">
+          <input id="newPwd" type="password" class="kinetic-input pr-12" placeholder="At least 8 characters"/>
+          <button type="button" class="toggle-pwd-btn absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors">
+            <span class="material-symbols-outlined" style="font-size:20px">visibility</span>
+          </button>
+        </div>
+        <!-- Strength meter -->
+        <div class="mt-2 flex gap-1">
+          <div id="s1" class="h-1 flex-1 rounded-full bg-surface-container-high transition-all duration-300"></div>
+          <div id="s2" class="h-1 flex-1 rounded-full bg-surface-container-high transition-all duration-300"></div>
+          <div id="s3" class="h-1 flex-1 rounded-full bg-surface-container-high transition-all duration-300"></div>
+          <div id="s4" class="h-1 flex-1 rounded-full bg-surface-container-high transition-all duration-300"></div>
+        </div>
+        <p id="strengthLabel" class="text-xs mt-1 text-on-surface-variant"></p>
+      </div>
+      <div>
+        <label class="section-label mb-2 block">Confirm New Password</label>
+        <input id="confirmPwd" type="password" class="kinetic-input" placeholder="Repeat new password"/>
+      </div>
+      <div id="pwdMsg" class="text-xs font-bold hidden"></div>
+    </div>
+    <div class="flex gap-3 mt-7">
+      <button id="cancelPwdBtn" class="flex-1 py-3 rounded-full font-bold bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all">Cancel</button>
+      <button id="savePwdBtn" class="flex-1 py-3 rounded-full font-bold asymmetric-gradient text-white shadow-lg hover:translate-y-[-1px] transition-all flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined" style="font-size:18px">lock_reset</span> Update
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Top Nav ──────────────────────────────────────────────────────── -->
+<nav class="nav-header fixed top-0 w-full z-50 backdrop-blur-xl shadow-sm flex justify-between items-center px-8 h-20">
+    <span class="text-2xl font-extrabold tracking-tighter text-violet-800 dark:text-violet-200 font-headline">The Kinetic Pulse</span>
+    <div class="hidden md:flex gap-6 items-center font-['Plus_Jakarta_Sans'] font-medium text-sm">
+      <a class="text-slate-600 dark:text-slate-400 hover:text-violet-500 transition-all" href="/home.html">Discover</a>
+      <a class="text-slate-600 dark:text-slate-400 hover:text-violet-500 transition-all" href="/registration.html">My Registrations</a>
+      <a class="text-slate-600 dark:text-slate-400 hover:text-violet-500 transition-all" href="/event.html">Manage Events</a>
+      <a class="text-slate-600 dark:text-slate-400 hover:text-violet-500 transition-all" href="/schedule.html">Schedule</a>
+      <a class="text-violet-700 dark:text-violet-300 font-bold border-b-2 border-violet-600 pb-1" href="/settings.html">Settings</a>
+    </div>
+  <div class="flex items-center gap-3">
+    <button id="darkToggleNav" class="p-2 rounded-full hover:bg-violet-100 dark:hover:bg-slate-800 transition-all" title="Toggle dark mode">
+      <span id="darkIconNav" class="material-symbols-outlined text-slate-600 dark:text-slate-300" style="font-size:22px">dark_mode</span>
+    </button>
+    <a href="/login-student.html">
+      <button class="material-symbols-outlined text-slate-600 dark:text-slate-400 hover:opacity-80 transition-all scale-95">account_circle</button>
+    </a>
+  </div>
+</nav>
+
+<!-- ── Sidebar ──────────────────────────────────────────────────────── -->
+<aside id="sidebar" class="sidebar hidden lg:flex flex-col h-screen fixed left-0 top-0 pt-24 w-64 z-40 border-r border-violet-100/50 dark:border-violet-900/20 transition-all duration-300">
+  <div class="px-6 mb-8">
+    <p class="font-black text-lg text-violet-700 dark:text-violet-300 font-headline">Faculty Portal</p>
+    <p id="sidebarRole" class="text-xs text-on-surface-variant">Event Coordinator</p>
+  </div>
+
+  <nav class="flex flex-col gap-1 flex-1 font-['Plus_Jakarta_Sans']">
+    <a href="/home.html"       class="flex items-center gap-4 px-6 py-3 text-slate-500 dark:text-slate-400 hover:bg-violet-100/60 dark:hover:bg-violet-900/20 transition-colors rounded-full mx-2">
+      <span class="material-symbols-outlined">dashboard</span><span class="nav-label">Home</span>
+    </a>
+    <a href="/event.html"      class="flex items-center gap-4 px-6 py-3 text-slate-500 dark:text-slate-400 hover:bg-violet-100/60 dark:hover:bg-violet-900/20 transition-colors rounded-full mx-2">
+      <span class="material-symbols-outlined">event</span><span class="nav-label">Manage Events</span>
+    </a>
+    <a href="/registration.html" class="flex items-center gap-4 px-6 py-3 text-slate-500 dark:text-slate-400 hover:bg-violet-100/60 dark:hover:bg-violet-900/20 transition-colors rounded-full mx-2">
+      <span class="material-symbols-outlined">group</span><span class="nav-label">Registrations</span>
+    </a>
+    <a href="/settings.html"   class="flex items-center gap-4 px-6 py-3 bg-violet-100 dark:bg-violet-900/40 text-violet-800 dark:text-violet-200 font-bold rounded-full mx-2">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">settings</span><span class="nav-label">Settings</span>
+    </a>
+  </nav>
+  </div>
+</aside>
+
+<!-- ── Main Content ─────────────────────────────────────────────────── -->
+<main class="lg:ml-64 pt-24 pb-20 min-h-screen px-6 md:px-10">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Page Header -->
+    <div class="mb-10 fade-up fade-up-1">
+      <h1 class="text-4xl md:text-5xl font-extrabold font-headline text-on-surface dark:text-white tracking-tight mb-2">Portal Settings</h1>
+      <p class="text-on-surface-variant text-lg">Manage your faculty account preferences and system appearance.</p>
+    </div>
+
+    <!-- Main 2-column layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- ── LEFT COLUMN (col 1-8) ───────────────────────────── -->
+      <div class="lg:col-span-8 space-y-8">
+
+        <!-- Profile Settings card -->
+        <div class="card p-8 fade-up fade-up-2">
+          <div class="flex items-center justify-between mb-7">
+            <h2 class="text-2xl font-bold font-headline">Profile Settings</h2>
+            <button id="editBtn" class="flex items-center gap-2 text-primary font-bold text-sm hover:underline underline-offset-4 transition-all">
+              <span class="material-symbols-outlined" style="font-size:18px">edit</span> Edit Details
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <p class="section-label mb-2">Full Name</p>
+              <div id="fullNameDisplay" class="field-value" id="fullNameField">—</div>
+              <input id="fullNameInput" class="field-value editable w-full hidden" type="text" placeholder="Your full name"/>
+            </div>
+            <div>
+              <p class="section-label mb-2">Email Address</p>
+              <div id="emailDisplay" class="field-value">—</div>
+              <input id="emailInput" class="field-value editable w-full hidden" type="email" placeholder="your@email.edu"/>
+            </div>
+            <div>
+              <p class="section-label mb-2">Department</p>
+              <div id="deptDisplay" class="field-value">—</div>
+              <select id="deptInput" class="field-value editable w-full hidden appearance-none">
+                <option value="Computer Science">Computer Science</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Architecture & Design">Architecture &amp; Design</option>
+                <option value="Fine Arts">Fine Arts</option>
+                <option value="Social Sciences">Social Sciences</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <p class="section-label mb-2">Member Since</p>
+              <div id="memberSince" class="field-value">—</div>
+            </div>
+          </div>
+
+          <!-- Save / Cancel buttons (hidden until edit mode) -->
+          <div id="profileActions" class="hidden mt-6 flex gap-3">
+            <button id="cancelEditBtn" class="px-6 py-2.5 rounded-full font-bold text-sm bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-all">Cancel</button>
+            <button id="saveProfileBtn" class="px-6 py-2.5 rounded-full font-bold text-sm asymmetric-gradient text-white shadow-md hover:translate-y-[-1px] transition-all flex items-center gap-2">
+              <span class="material-symbols-outlined" style="font-size:16px">save</span> Save Changes
+            </button>
+          </div>
+        </div>
+
+        <!-- Notification Preferences card -->
+        <div class="card p-8 fade-up fade-up-3">
+          <h2 class="text-2xl font-bold font-headline mb-7">Notification Preferences</h2>
+          <div class="space-y-6">
+
+            <!-- Toggle row helper: rendered by JS -->
+            <div id="notifList" class="space-y-0"></div>
+
+          </div>
+        </div>
+
+        <!-- Danger Zone card -->
+        <div class="card p-8 border border-red-100 dark:border-red-900/30 fade-up fade-up-4">
+          <h2 class="text-2xl font-bold font-headline mb-2 text-error">Danger Zone</h2>
+          <p class="text-on-surface-variant text-sm mb-6">These actions are permanent and cannot be undone.</p>
+          <div class="flex flex-wrap gap-3">
+            <button id="logoutAllBtn" class="flex items-center gap-2 px-5 py-2.5 rounded-full border border-error text-error font-bold text-sm hover:bg-red-50 dark:hover:bg-red-900/20 transition-all">
+              <span class="material-symbols-outlined" style="font-size:18px">logout</span> Sign Out All Devices
+            </button>
+            <button class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-error text-white font-bold text-sm hover:bg-red-700 transition-all">
+              <span class="material-symbols-outlined" style="font-size:18px">delete_forever</span> Delete Account
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── RIGHT COLUMN (col 9-12) ────────────────────────── -->
+      <div class="lg:col-span-4 space-y-8">
+
+        <!-- Appearance card -->
+        <div class="card p-8 fade-up fade-up-2">
+          <h2 class="text-2xl font-bold font-headline mb-7">Appearance</h2>
+
+          <!-- Theme chooser -->
+          <p class="section-label mb-4">Choose Theme</p>
+          <div class="space-y-3 mb-7">
+
+            <!-- Light mode card -->
+            <div id="themeLight" class="theme-card selected" onclick="setTheme('light')">
+              <div class="preview-light">
+                <div class="bar bar-1"></div>
+                <div class="bar bar-2"></div>
+                <div class="chips"><div class="chip chip-1"></div><div class="chip chip-2"></div><div class="chip chip-3"></div></div>
+              </div>
+              <div class="flex items-center gap-3 px-4 py-3 bg-white dark:bg-gray-900">
+                <span class="material-symbols-outlined text-amber-500" style="font-size:18px">light_mode</span>
+                <span class="font-bold text-sm font-['Plus_Jakarta_Sans']">Light Mode</span>
+                <div class="check ml-auto">
+                  <span class="material-symbols-outlined text-white" style="font-size:14px;font-variation-settings:'FILL' 1">check</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dark mode card -->
+            <div id="themeDark" class="theme-card" onclick="setTheme('dark')">
+              <div class="preview-dark">
+                <div class="bar bar-1"></div>
+                <div class="bar bar-2"></div>
+                <div class="chips"><div class="chip chip-1"></div><div class="chip chip-2"></div><div class="chip chip-3"></div></div>
+              </div>
+              <div class="flex items-center gap-3 px-4 py-3 bg-gray-900">
+                <span class="material-symbols-outlined text-violet-400" style="font-size:18px">dark_mode</span>
+                <span class="font-bold text-sm text-gray-200 font-['Plus_Jakarta_Sans']">Dark Mode</span>
+                <div class="check ml-auto">
+                  <span class="material-symbols-outlined text-white" style="font-size:14px;font-variation-settings:'FILL' 1">check</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Sidebar layout -->
+          <p class="section-label mb-3">Sidebar Layout</p>
+          <div class="flex gap-2">
+            <button id="layoutStandard" class="layout-btn active" onclick="setLayout('standard')">Standard</button>
+            <button id="layoutCompact"  class="layout-btn"        onclick="setLayout('compact')">Compact</button>
+          </div>
+        </div>
+
+        <!-- Security Audit card -->
+        <div class="security-card fade-up fade-up-3">
+          <div class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center mb-4">
+            <span class="material-symbols-outlined text-white" style="font-variation-settings:'FILL' 1;font-size:22px">security</span>
+          </div>
+          <h3 class="text-xl font-bold font-headline mb-2">Security Audit</h3>
+          <p id="pwdAgeText" class="text-white/75 text-sm mb-6">Your password security status will appear here.</p>
+          <button id="openPwdModal" class="w-full bg-white/20 hover:bg-white/30 backdrop-blur text-white font-bold py-3 rounded-full transition-all flex items-center justify-center gap-2 text-sm border border-white/20">
+            <span class="material-symbols-outlined" style="font-size:18px">lock_reset</span> Update Password
+          </button>
+        </div>
+
+        <!-- Session Info card -->
+        <div class="card p-6 fade-up fade-up-4">
+          <h2 class="text-lg font-bold font-headline mb-4">Active Session</h2>
+          <div class="space-y-3 text-sm">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-secondary" style="font-size:16px;font-variation-settings:'FILL' 1">computer</span>
+              </div>
+              <div>
+                <p class="font-bold text-on-surface" id="sessionBrowser">This browser</p>
+                <p class="text-on-surface-variant text-xs" id="sessionLocation">Current device</p>
+              </div>
+              <span class="ml-auto text-xs font-bold px-2.5 py-1 bg-secondary-container text-on-secondary-container rounded-full">Active</span>
+            </div>
+          </div>
+          <button id="logoutBtn" class="mt-5 w-full flex items-center justify-center gap-2 py-2.5 rounded-full border border-outline-variant text-on-surface-variant font-bold text-sm hover:bg-surface-container transition-all">
+            <span class="material-symbols-outlined" style="font-size:18px">logout</span> Sign Out
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ── Footer ───────────────────────────────────────────────────────── -->
+<footer class="lg:ml-64 py-10 px-10 bg-purple-50 dark:bg-gray-950 flex flex-col md:flex-row justify-between items-center gap-4">
+  <div>
+    <p class="font-bold text-slate-900 dark:text-white font-headline">The Kinetic Pulse</p>
+    <p class="text-xs uppercase tracking-widest text-slate-500 mt-0.5">© 2024 The Kinetic Pulse. Neon Campus.</p>
+  </div>
+  <div class="flex gap-6">
+    <a class="text-xs uppercase tracking-widest text-slate-500 hover:text-violet-500 underline decoration-violet-500 underline-offset-4" href="#">Privacy Policy</a>
+    <a class="text-xs uppercase tracking-widest text-slate-500 hover:text-violet-500 underline decoration-violet-500 underline-offset-4" href="#">Student Handbook</a>
+    <a class="text-xs uppercase tracking-widest text-slate-500 hover:text-violet-500 underline decoration-violet-500 underline-offset-4" href="#">Contact Support</a>
+  </div>
+</footer>
+
+<!-- ═══════════════════════ SCRIPTS ════════════════════════════════════ -->
+<script>
+
+// ── Toast ──────────────────────────────────────────────────────────────
+function showToast(msg, type='default') {
+  const t=document.getElementById('toast'),i=document.getElementById('toastIcon'),tx=document.getElementById('toastText');
+  tx.textContent=msg; t.className='show '+type;
+  i.textContent=type==='success'?'check_circle':type==='error'?'error':'info';
+  clearTimeout(t._timer); t._timer=setTimeout(()=>t.className=type,3500);
+}
+
+// ── Load user from API ─────────────────────────────────────────────────
+let currentUser = null;
+
+async function loadUser() {
+  try {
+    const res  = await fetch('/api/auth/me', { credentials:'include' });
+    const data = await res.json();
+    if (data.success) {
+      currentUser = data.user;
+      populateProfile(data.user);
+    } else {
+      // Not logged in — show placeholders
+      populateProfile({ name:'Guest User', email:'', department:'', createdAt:'' });
+    }
+  } catch {
+    populateProfile({ name:'—', email:'—', department:'—', createdAt:'' });
+  }
+}
+
+function populateProfile(u) {
+  const set = (id, val) => { const el=document.getElementById(id); if(el) el.textContent=val||'—'; };
+  set('fullNameDisplay', u.name || u.fullName);
+  set('emailDisplay',    u.email);
+  set('deptDisplay',     u.department);
+  set('memberSince',     u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN',{month:'long',year:'numeric'}) : '—');
+  if(u.role) document.getElementById('sidebarRole').textContent = u.role==='admin'?'Admin':'Event Coordinator';
+
+  // Pre-fill edit inputs
+  const ni=document.getElementById('fullNameInput'); if(ni) ni.value=u.name||u.fullName||'';
+  const ei=document.getElementById('emailInput');    if(ei) ei.value=u.email||'';
+  const di=document.getElementById('deptInput');     if(di) di.value=u.department||'';
+}
+
+// ── Edit profile ───────────────────────────────────────────────────────
+let editing = false;
+document.getElementById('editBtn').addEventListener('click', () => {
+  editing = !editing;
+  ['fullNameDisplay','emailDisplay','deptDisplay'].forEach(id=>{
+    document.getElementById(id).classList.toggle('hidden', editing);
+  });
+  ['fullNameInput','emailInput','deptInput'].forEach(id=>{
+    document.getElementById(id).classList.toggle('hidden', !editing);
+  });
+  document.getElementById('profileActions').classList.toggle('hidden', !editing);
+  document.getElementById('editBtn').innerHTML = editing
+    ? '<span class="material-symbols-outlined" style="font-size:18px">close</span> Cancel'
+    : '<span class="material-symbols-outlined" style="font-size:18px">edit</span> Edit Details';
+});
+
+document.getElementById('cancelEditBtn').addEventListener('click', () => {
+  document.getElementById('editBtn').click();
+});
+
+document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+  const name  = document.getElementById('fullNameInput').value.trim();
+  const email = document.getElementById('emailInput').value.trim();
+  const dept  = document.getElementById('deptInput').value;
+  const btn   = document.getElementById('saveProfileBtn');
+
+  if (!name) { showToast('Name cannot be empty.','error'); return; }
+
+  btn.innerHTML='<span style="display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.7s linear infinite"></span> Saving…';
+  btn.disabled=true;
+
+  try {
+    // Update via /api/auth/me (PUT) — wire to your backend
+    // For now we update the display optimistically
+    await new Promise(r=>setTimeout(r,700)); // simulate
+    document.getElementById('fullNameDisplay').textContent = name;
+    document.getElementById('emailDisplay').textContent    = email;
+    document.getElementById('deptDisplay').textContent     = dept;
+    showToast('Profile updated successfully!','success');
+    document.getElementById('editBtn').click(); // exit edit mode
+  } catch {
+    showToast('Could not save. Is the server running?','error');
+  } finally {
+    btn.innerHTML='<span class="material-symbols-outlined" style="font-size:16px">save</span> Save Changes';
+    btn.disabled=false;
+  }
+});
+
+// ── Notification toggles ───────────────────────────────────────────────
+const NOTIFS = [
+  { id:'eventReminders',   label:'Event Reminders',    desc:'Get notified 24 hours before your scheduled events',           def:true  },
+  { id:'newRegistrations', label:'New Registrations',  desc:'Real-time alerts when students sign up for your events',       def:true  },
+  { id:'campusBroadcasts', label:'Campus Broadcasts',  desc:'Important university-wide news and updates',                   def:false },
+  { id:'reportSummaries',  label:'Weekly Reports',     desc:'Receive a summary of event performance every Sunday',          def:false },
+];
+
+function buildToggles() {
+  const list = document.getElementById('notifList');
+  list.innerHTML = NOTIFS.map(n => {
+    const saved = localStorage.getItem('notif_'+n.id);
+    const on    = saved !== null ? saved==='1' : n.def;
+    return `
+      <div class="flex items-start justify-between gap-4 py-5 border-b border-surface-container last:border-0">
+        <div class="flex-1">
+          <p class="font-bold text-on-surface">${n.label}</p>
+          <p class="text-sm text-on-surface-variant mt-0.5">${n.desc}</p>
+        </div>
+        <label class="toggle-wrap mt-0.5">
+          <input type="checkbox" ${on?'checked':''} data-notif="${n.id}"/>
+          <div class="toggle-bg ${on?'on':''}"></div>
+          <div class="toggle-knob"></div>
+        </label>
+      </div>`;
+  }).join('');
+
+  // Wire toggles
+  list.querySelectorAll('input[type=checkbox]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const bg = inp.parentElement.querySelector('.toggle-bg');
+      const on = inp.checked;
+      bg.classList.toggle('on', on);
+      localStorage.setItem('notif_'+inp.dataset.notif, on?'1':'0');
+      showToast(on ? 'Notifications enabled' : 'Notifications disabled', 'success');
+    });
+  });
+}
+
+// ── Theme ─────────────────────────────────────────────────────────────
+function setTheme(theme) {
+  document.documentElement.classList.toggle('dark', theme==='dark');
+  localStorage.setItem('theme', theme);
+  document.getElementById('themeLight').classList.toggle('selected', theme==='light');
+  document.getElementById('themeDark').classList.toggle('selected', theme==='dark');
+  const icon = document.getElementById('darkIconNav');
+  if(icon) icon.textContent = theme==='dark' ? 'light_mode' : 'dark_mode';
+  showToast(theme==='dark' ? 'Dark mode enabled' : 'Light mode enabled','success');
+}
+
+// Apply saved theme on load
+(function(){
+  const t = localStorage.getItem('theme') || 'light';
+  if(t==='dark'){ document.documentElement.classList.add('dark'); document.getElementById('themeDark')?.classList.add('selected'); document.getElementById('themeLight')?.classList.remove('selected'); }
+})();
+
+// Dark mode nav button
+document.getElementById('darkToggleNav').addEventListener('click', () => {
+  const isDark = document.documentElement.classList.contains('dark');
+  setTheme(isDark ? 'light' : 'dark');
+});
+
+// ── Sidebar layout ─────────────────────────────────────────────────────
+function setLayout(mode) {
+  document.body.classList.toggle('compact-sidebar', mode==='compact');
+  localStorage.setItem('sidebarLayout', mode);
+  document.getElementById('layoutStandard').classList.toggle('active', mode==='standard');
+  document.getElementById('layoutCompact').classList.toggle('active',  mode==='compact');
+  showToast(mode==='compact' ? 'Compact sidebar activated' : 'Standard sidebar activated','success');
+}
+// Apply saved layout
+if(localStorage.getItem('sidebarLayout')==='compact') setLayout('compact');
+
+// ── Password modal ─────────────────────────────────────────────────────
+document.getElementById('openPwdModal').addEventListener('click',  ()=>document.getElementById('pwdModal').classList.add('open'));
+document.getElementById('closeModal').addEventListener('click',    ()=>document.getElementById('pwdModal').classList.remove('open'));
+document.getElementById('cancelPwdBtn').addEventListener('click',  ()=>document.getElementById('pwdModal').classList.remove('open'));
+
+// Close on backdrop click
+document.getElementById('pwdModal').addEventListener('click', e=>{
+  if(e.target===document.getElementById('pwdModal')) document.getElementById('pwdModal').classList.remove('open');
+});
+
+// Password visibility toggles
+document.querySelectorAll('.toggle-pwd-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const inp = btn.previousElementSibling;
+    const isText = inp.type==='text';
+    inp.type = isText?'password':'text';
+    btn.querySelector('span').textContent = isText?'visibility':'visibility_off';
+  });
+});
+
+// Password strength meter
+document.getElementById('newPwd').addEventListener('input', e=>{
+  const pw=e.target.value;
+  const bars=[document.getElementById('s1'),document.getElementById('s2'),document.getElementById('s3'),document.getElementById('s4')];
+  const label=document.getElementById('strengthLabel');
+  let score=0;
+  if(pw.length>=8)score++;
+  if(/[A-Z]/.test(pw))score++;
+  if(/[0-9]/.test(pw))score++;
+  if(/[^A-Za-z0-9]/.test(pw))score++;
+  const colors=['#b41340','#ff8f00','#f9a825','#00675d'];
+  const labels=['Too short','Weak','Good','Strong'];
+  bars.forEach((b,i)=>{ b.style.background=i<score?colors[score-1]:''; b.style.opacity=i<score?'1':'0.2'; });
+  label.textContent=pw.length?labels[Math.max(0,score-1)]:'';
+  label.style.color=pw.length?colors[Math.max(0,score-1)]:'';
+});
+
+// Save password
+document.getElementById('savePwdBtn').addEventListener('click', async ()=>{
+  const cur=document.getElementById('currentPwd').value;
+  const nw=document.getElementById('newPwd').value;
+  const cn=document.getElementById('confirmPwd').value;
+  const msg=document.getElementById('pwdMsg');
+  const btn=document.getElementById('savePwdBtn');
+
+  msg.className='text-xs font-bold hidden';
+
+  if(!cur||!nw||!cn){ msg.textContent='Please fill all fields.'; msg.className='text-xs font-bold text-error block'; return; }
+  if(nw.length<6){ msg.textContent='Password must be at least 6 characters.'; msg.className='text-xs font-bold text-error block'; return; }
+  if(nw!==cn){ msg.textContent='Passwords do not match.'; msg.className='text-xs font-bold text-error block'; return; }
+
+  btn.innerHTML='<span style="display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.7s linear infinite"></span> Updating…';
+  btn.disabled=true;
+
+  try {
+    const res=await fetch('/api/auth/change-password',{
+      method:'POST', credentials:'include',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({currentPassword:cur,newPassword:nw})
+    });
+    const data=await res.json();
+    if(data.success){
+      document.getElementById('pwdModal').classList.remove('open');
+      showToast('Password updated successfully!','success');
+      document.getElementById('currentPwd').value='';
+      document.getElementById('newPwd').value='';
+      document.getElementById('confirmPwd').value='';
+    } else {
+      msg.textContent=data.message||'Failed to update password.';
+      msg.className='text-xs font-bold text-error block';
+    }
+  } catch {
+    msg.textContent='Cannot reach server.';
+    msg.className='text-xs font-bold text-error block';
+  } finally {
+    btn.innerHTML='<span class="material-symbols-outlined" style="font-size:18px">lock_reset</span> Update';
+    btn.disabled=false;
+  }
+});
+
+// ── Logout ────────────────────────────────────────────────────────────
+async function doLogout() {
+  await fetch('/api/auth/logout',{method:'POST',credentials:'include'});
+  window.location.href='/login-student.html';
+}
+document.getElementById('logoutBtn').addEventListener('click', doLogout);
+document.getElementById('logoutAllBtn').addEventListener('click', ()=>{
+  if(confirm('Sign out of all devices?')) doLogout();
+});
+
+// ── Session info ──────────────────────────────────────────────────────
+document.getElementById('sessionBrowser').textContent = navigator.userAgent.includes('Chrome')?'Chrome Browser':navigator.userAgent.includes('Firefox')?'Firefox Browser':'This Browser';
+document.getElementById('sessionLocation').textContent = 'Current device · ' + new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+
+// ── Boot ──────────────────────────────────────────────────────────────
+buildToggles();
+loadUser();
+
+// Set security audit text based on a mock "last changed" date
+const mockLastChanged = new Date(); mockLastChanged.setMonth(mockLastChanged.getMonth()-4);
+const months = Math.round((Date.now()-mockLastChanged)/(1000*60*60*24*30));
+document.getElementById('pwdAgeText').textContent =
+  `Your password was last changed ${months} month${months!==1?'s':''} ago. We recommend updating it for safety.`;
+
+</script>
+</body>
+</html>

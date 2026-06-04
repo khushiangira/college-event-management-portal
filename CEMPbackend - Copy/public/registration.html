@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The Kinetic Pulse | Event Registration</title>
+<link href="/tailwind-offline.js" rel="stylesheet">
+<script src="tailwind-offline.js"></script>
+<link rel="stylesheet" href="fonts.css">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-low": "#f9edff",
+              "tertiary-fixed-dim": "#ff7792",
+              "error-dim": "#a70138",
+              "inverse-primary": "#9d79ff",
+              "surface-bright": "#fdf3ff",
+              "secondary-fixed": "#4af8e3",
+              "primary": "#6a1cf6",
+              "primary-fixed-dim": "#a07dff",
+              "on-surface": "#38274c",
+              "on-secondary-fixed-variant": "#00655b",
+              "tertiary-container": "#ff8fa3",
+              "tertiary": "#b70047",
+              "on-tertiary-fixed-variant": "#77002b",
+              "on-tertiary": "#ffeff0",
+              "on-primary-container": "#2a0070",
+              "secondary-dim": "#005a51",
+              "surface-container": "#f3e2ff",
+              "secondary": "#00675d",
+              "on-tertiary-fixed": "#390010",
+              "on-secondary-container": "#005b51",
+              "on-secondary": "#c0fff4",
+              "tertiary-dim": "#a1003d",
+              "primary-container": "#ac8eff",
+              "primary-fixed": "#ac8eff",
+              "on-primary-fixed": "#000000",
+              "on-secondary-fixed": "#00463f",
+              "on-surface-variant": "#67537c",
+              "on-tertiary-container": "#670024",
+              "background": "#fdf3ff",
+              "surface-tint": "#6a1cf6",
+              "on-primary": "#f7f0ff",
+              "primary-dim": "#5d00e3",
+              "on-primary-fixed-variant": "#350088",
+              "inverse-on-surface": "#aa94c1",
+              "surface": "#fdf3ff",
+              "outline-variant": "#bba4d2",
+              "surface-variant": "#ebd4ff",
+              "on-error-container": "#510017",
+              "secondary-container": "#4af8e3",
+              "surface-container-highest": "#ebd4ff",
+              "inverse-surface": "#16052a",
+              "error-container": "#f74b6d",
+              "surface-container-lowest": "#ffffff",
+              "surface-container-high": "#efdbff",
+              "error": "#b41340",
+              "outline": "#836e99",
+              "tertiary-fixed": "#ff8fa3",
+              "secondary-fixed-dim": "#33e9d5",
+              "surface-dim": "#e5caff",
+              "on-error": "#ffefef",
+              "on-background": "#38274c"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Manrope"],
+              "label": ["Manrope"]
+            },
+            borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+          },
+        },
+      }
+      // 1. Check if Dark Mode was saved in the browser's memory
+      if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+           document.documentElement.classList.add('dark');
+       } else {
+           document.documentElement.classList.remove('dark');
+       }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .kinetic-gradient {
+            background: linear-gradient(135deg, #6a1cf6 0%, #ac8eff 100%);
+        }
+        .glass-nav {
+            background: rgba(253, 243, 255, 0.8);
+            backdrop-filter: blur(20px);
+        }
+        
+         /* ── dark mode body ── */
+        .dark body,.dark{background:#0f0820;color:#f7f0ff;}
+        .dark .card{background:rgba(255,255,255,0.04);border-color:rgba(160,125,255,0.15);}
+        .dark .nav-header{background:rgba(15,8,32,0.85);}
+        .dark .sidebar{background:#130a22;}
+        .dark .field-value{background:rgba(255,255,255,0.06);color:#e8d8ff;}
+        .dark .section-label{color:#a07dff;}
+        .dark .toggle-bg.on{background:#6a1cf6;}
+        .dark footer{background:#130a22;}
+
+         /* ── Dark theme preview ── */
+  .preview-dark{background:#1a0e30;padding:14px;}
+  .preview-dark .bar{height:8px;border-radius:4px;margin-bottom:6px;}
+  .preview-dark .bar-1{background:#3d2070;width:60%;}
+  .preview-dark .bar-2{background:#2d1560;width:80%;}
+  .preview-dark .chips{display:flex;gap:6px;margin-top:8px;}
+  .preview-dark .chip{height:20px;border-radius:6px;background:#5c2fbf;}
+  .preview-dark .chip-1{width:40px;}
+  .preview-dark .chip-2{width:50px;}
+  .preview-dark .chip-3{width:35px;}
+    </style>
+</head>
+<body class="min-h-screen">
+<!-- TopNavBar -->
+<nav class="nav-header fixed top-0 w-full z-50 glass-nav shadow-sm flex justify-between items-center px-8 h-20 w-full max-w-full">
+<div class="text-2xl font-extrabold tracking-tighter text-violet-800 font-headline">The Kinetic Pulse</div>
+<div class="hidden md:flex items-center gap-8 font-headline font-medium text-sm tracking-tight">
+<a class="text-slate-600 hover:text-violet-500 transition-all duration-300" href=/home.html>Discover</a>
+<a class="text-violet-700 font-bold border-b-2 border-violet-600 pb-1" href="/registration.html">Registrations</a>
+<a  id="manage-event-btn" style="display:none;" class="text-slate-600 hover:text-violet-500 transition-all duration-300" href="/event.html">Manage Events</a>
+<a class="text-slate-600 hover:text-violet-500 transition-all duration-300" href="/schedule.html">Schedule</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-on-surface-variant hover:opacity-80 transition-all active:scale-90" data-icon="notifications">notifications</button>
+<a href ="login-student.html">
+<button class="material-symbols-outlined text-on-surface-variant hover:opacity-80 transition-all active:scale-90" data-icon="account_circle">account_circle</button>
+</a>
+</nav>
+<!-- SideNavBar (Desktop) -->
+<aside id="sidebar" class="hidden lg:flex flex-col h-screen fixed left-0 top-0 pt-24 ">
+<div class="px-6 mb-8">
+<div class="font-black text-xl text-violet-700 font-headline">Pulse Portal</div>
+<div class="text-xs text-on-surface-variant font-label uppercase tracking-widest">Academic Hub</div>
+</div>
+<nav class="flex flex-col flex-1">
+<a class="text-slate-500 px-6 py-3 hover:bg-purple-100/50 transition-colors flex items-center gap-3" href="/home.html">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span> Home
+            </a>
+<a class="bg-violet-100 text-violet-800 rounded-full font-bold mx-2 px-6 py-3 flex items-center gap-3" href="/registration.html">
+<span class="material-symbols-outlined" data-icon="event" style="font-variation-settings: 'FILL' 1;">event</span> Registration
+            </a>
+<a class="text-slate-500 px-6 py-3 hover:bg-purple-100/50 transition-colors flex items-center gap-3" href="/schedule.html">
+<span class="material-symbols-outlined" data-icon="school">school</span> Schedule
+            </a>
+<a class="text-slate-500 px-6 py-3 hover:bg-purple-100/50 transition-colors flex items-center gap-3 mt-auto" href="/settings.html">
+<span class="material-symbols-outlined" data-icon="settings">settings</span> Settings
+            </a>
+</nav>
+<!div class="p-6">
+<!button class="kinetic-gradient text-white w-full py-3 rounded-full font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all">
+</aside>
+<!-- Main Content Canvas -->
+<main class="lg:ml-64 pt-28 pb-12 px-6 md:px-12 max-w-6xl mx-auto">
+<!-- Page Header -->
+<header class="mb-12">
+<div class="flex items-center gap-2 text-primary font-bold text-sm mb-4 font-headline uppercase tracking-widest">
+<span class="material-symbols-outlined text-sm" data-icon="arrow_back">arrow_back</span>
+                Back to Dashboard
+            </div>
+<h1 class="text-5xl md:text-6xl font-extrabold font-headline text-on-surface tracking-tighter leading-tight">
+                Secure Your Spot at <br/><span class="text-primary italic">Coding Competition</span>
+</h1>
+<p class="text-on-surface-variant text-lg max-w-2xl mt-6 leading-relaxed">
+                Join the largest tech convergence on campus. Fill out your details below to finalize your registration for the annual Neon Campus hackathon.
+            </p>
+</header>
+<!-- Bento Layout Form Container -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Form Section -->
+<section class="lg:col-span-7 -surface-container-lowest rounded-lg p-8 md:p-12 shadow-[0px_20px_40px_rgba(56,39,76,0.06)] border border-outline-variant/15">
+<form class="space-y-8">
+<!-- Progress Bar -->
+<div class="flex items-center gap-4 mb-8">
+<div class="h-2 flex-1 kinetic-gradient rounded-full"></div>
+<div class="h-2 flex-1 bg-surface-container rounded-full"></div>
+<span class="text-xs font-bold text-primary font-headline">Step 1 of 1</span>
+</div>
+<div class="space-y-6">
+<!-- Event Selection (Pre-filled style) -->
+<div class="space-y-2">
+<label class="text-sm font-bold text-on-surface-variant font-label uppercase tracking-wider">Target Event</label>
+<div class="relative group">
+<span class="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-primary" data-icon="stars">stars</span>
+<select id="eventSelect" class="w-full bg-surface-container-high border-none rounded-lg py-4 pl-12 pr-4 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all appearance-none text-on-surface font-semibold">
+<option value="" selected>Coding Competition: Hackathon</option>
+<option value="">Talent Search: Auditorium</option>
+<option value="">NSS camp</option>
+</select>
+<span class="absolute right-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-on-surface-variant pointer-events-none" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+<!-- Full Name -->
+<div class="space-y-2">
+<label class="text-sm font-bold text-on-surface-variant font-label uppercase tracking-wider">Full Name</label>
+<div class="relative">
+<span class="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline" data-icon="person">person</span>
+<input id="fullName" class="w-full bg-surface-container-high border-none rounded-lg py-4 pl-12 pr-4 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all text-on-surface" placeholder="e.g. Khushi Angira" type="text"/>
+</div>
+</div>
+<!-- Class & Roll No Row -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="space-y-2">
+<label class="text-sm font-bold text-on-surface-variant font-label uppercase tracking-wider">Class / Year</label>
+<div class="relative">
+<span class="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline" data-icon="calendar_month">calendar_month</span>
+<input id="classYear" class="w-full bg-surface-container-high border-none rounded-lg py-4 pl-12 pr-4 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all" placeholder="e.g. BCA-III" type="text"/>
+</div>
+</div>
+<div class="space-y-2">
+<label class="text-sm font-bold text-on-surface-variant font-label uppercase tracking-wider">Roll No</label>
+<div class="relative">
+<span class="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline" data-icon="tag">tag</span>
+<input id="rollNo" class="w-full bg-surface-container-high border-none rounded-lg py-4 pl-12 pr-4 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all" placeholder="1231068067" type="text"/>
+</div>
+</div>
+</div>
+<!-- Stream Selection -->
+<div class="space-y-2">
+<label class="text-sm font-bold text-on-surface-variant font-label uppercase tracking-wider">Academic Stream</label>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+<label class="cursor-pointer">
+<input class="hidden peer" name="stream" type="radio" value="Engineering"/>
+<div class="peer-checked:bg-secondary-container peer-checked:text-on-secondary-container bg-surface-container hover:bg-surface-container-high text-center py-3 rounded-md font-bold text-sm transition-all border border-transparent peer-checked:border-secondary dark:text-black">
+                                        Engineering
+                                    </div>
+</label>
+<label class="cursor-pointer">
+<input class="hidden peer" name="stream" type="radio" value="Arts"/>
+<div class="peer-checked:bg-secondary-container peer-checked:text-on-secondary-container bg-surface-container hover:bg-surface-container-high text-center py-3 rounded-md font-bold text-sm transition-all border border-transparent peer-checked:border-secondary dark:text-black">
+                                        Arts
+                                    </div>
+</label>
+<label class="cursor-pointer">
+<input class="hidden peer" name="stream" type="radio" value="Science"/>
+<div class="peer-checked:bg-secondary-container peer-checked:text-on-secondary-container bg-surface-container hover:bg-surface-container-high text-center py-3 rounded-md font-bold text-sm transition-all border border-transparent peer-checked:border-secondary dark:text-black">
+                                        Science
+                                    </div>
+</label>
+<label class="cursor-pointer">
+<input class="hidden peer" name="stream" type="radio" value="Design"/>
+<div class="peer-checked:bg-secondary-container peer-checked:text-on-secondary-container bg-surface-container hover:bg-surface-container-high text-center py-3 rounded-md font-bold text-sm transition-all border border-transparent peer-checked:border-secondary dark:text-black">
+                                        Design
+                                    </div>
+</label>
+</div>
+</div>
+</div>
+<!-- Submission -->
+<div class="pt-8 border-t-0 flex flex-col sm:flex-row gap-4 items-center justify-between">
+<p class="text-xs text-on-surface-variant max-w-[200px]">By registering, you agree to the Student Code of Conduct.</p>
+<button id="confirmBtn" class="kinetic-gradient text-on-primary w-full sm:w-auto px-10 py-5 rounded-full font-bold text-lg shadow-[0px_20px_40px_rgba(106,28,246,0.3)] hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2" type="button">
+                            Confirm Registration
+                            <span class="material-symbols-outlined" data-icon="rocket_launch">rocket_launch</span>
+</button>
+<p id="regMessage" class="mt-4 text-sm font-bold hidden"></p>
+</div>
+</form>
+</section>
+<!-- Sticky Info Panel -->
+<aside class="lg:col-span-5 space-y-8">
+<!-- Info Card 1 -->
+<div class="bg-surface-container rounded-lg p-8 relative overflow-hidden group">
+<div class="relative z-10">
+<div class="inline-flex items-center gap-2 bg-primary text-on-primary px-4 py-1 rounded-full text-xs font-bold mb-4">
+<span class="material-symbols-outlined text-[14px]" data-icon="timer">timer</span>
+                            LIMITED CAPACITY
+                        </div>
+<h3 class="text-2xl font-bold font-headline mb-2 dark:text-black">Event Details</h3>
+<ul class="space-y-4 mt-6">
+<li class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary" data-icon="location_on">location_on</span>
+<div>
+<p class="font-bold dark:text-black">Grand Auditorium</p>
+<p class="text-sm text-on-surface-variant">Main Campus Block A</p>
+</div>
+</li>
+<li class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary" data-icon="schedule">schedule</span>
+<div>
+<p class="font-bold dark:text-black">May 15, 2024</p>
+<p class="text-sm text-on-surface-variant">09:00 AM - 06:00 PM</p>
+</div>
+</li>
+</ul>
+</div>
+<div class="absolute top-0 right-0 w-32 h-32 kinetic-gradient opacity-10 rounded-bl-full group-hover:scale-150 transition-transform duration-700"></div>
+</div>
+<!-- Info Card 2 (Visual) -->
+<div class="bg-surface-container-highest rounded-lg overflow-hidden relative min-h-[300px] flex flex-col justify-end p-8">
+<img alt="College Event" class="absolute inset-0 w-full h-full object-cover mix-blend-overlay" data-alt="Modern high-tech auditorium stage with vibrant purple and neon blue spotlights and a large digital screen background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCBjfAwj5PYSv8dFctPONCQnXFHyx9vTOP6nC15jCNLr11Ec1cRIBadOlkrquY-5fKfLMm3sdVorV5ngT6cS8zYKNvL4wk_oOcG9W2bvpOWcK7AHAik1gN7KVKaFaAOybf9caZaB6HfzTuVrQLabZrKG8zvzKZkCKHubSAK2wL1shDwiVAk_3S0gD_HLyPKGm_6G5r5HXJDdU8pJsUvaULTKDCs8vIuajoag-MnH0w3wnJ51VPxPdFY7lUcULOKwCxQs447VLMMqlU1"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface to-transparent opacity-60"></div>
+<div class="relative z-10 text-white">
+<h4 class="text-xl font-bold font-headline leading-tight">Join 250+ peers in the ultimate campus experience.</h4>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full py-12 px-8 bg-purple-50 flex flex-col md:flex-row justify-between items-center gap-6 border-t-0 font-body text-xs uppercase tracking-widest text-slate-500">
+<div class="flex flex-col items-center md:items-start gap-2">
+<div class="text-lg font-bold text-slate-900 font-headline">The Kinetic Pulse</div>
+<p>© 2024 The Kinetic Pulse. Designed for the Neon Campus.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-8">
+<a class="hover:text-violet-500 transition-opacity underline decoration-violet-500 decoration-2 underline-offset-4" href="#">Privacy Policy</a>
+<a class="hover:text-violet-500 transition-opacity underline decoration-violet-500 decoration-2 underline-offset-4" href="#">Student Handbook</a>
+<a class="hover:text-violet-500 transition-opacity underline decoration-violet-500 decoration-2 underline-offset-4" href="#">Contact Support</a>
+<a class="hover:text-violet-500 transition-opacity underline decoration-violet-500 decoration-2 underline-offset-4" href="#">University Site</a>
+</div>
+</footer>
+
+<script>
+  document.getElementById('confirmBtn').addEventListener('click', async () => {
+    const msg    = document.getElementById('regMessage');
+    const name   = document.getElementById('fullName').value.trim();
+    const cls    = document.getElementById('classYear').value.trim();
+    const roll   = document.getElementById('rollNo').value.trim();
+    const streamInput = document.querySelector('input[name="stream"]:checked');
+
+    // ── Validation: make sure every field is filled ───────────────────────────
+    if (!name) {
+      showMsg('⚠️  Please enter your full name.', 'amber'); return;
+    }
+    if (!cls) {
+      showMsg('⚠️  Please enter your class / year.', 'amber'); return;
+    }
+    if (!roll) {
+      showMsg('⚠️  Please enter your roll number.', 'amber'); return;
+    }
+    if (!streamInput) {
+      showMsg('⚠️  Please select an academic stream.', 'amber'); return;
+    }
+
+    // ── Disable button while request is in flight ─────────────────────────────
+    const btn = document.getElementById('confirmBtn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+
+    try {
+      const res = await fetch('/api/registrations', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventId:   '',           // empty = no linked event (fine for now)
+          fullName:  name,
+          classYear: cls,
+          rollNo:    roll,
+          stream:    streamInput.value,   // uses the value="" we added
+        }),
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        showMsg('✅  Registration confirmed! See you at the event.', 'green');
+        // Clear form
+        document.getElementById('fullName').value  = '';
+        document.getElementById('classYear').value = '';
+        document.getElementById('rollNo').value    = '';
+        if (streamInput) streamInput.checked = false;
+      } else {
+        showMsg('❌  ' + data.message, 'red');
+      }
+    } catch (err) {
+      showMsg('❌  Cannot reach server. Make sure you ran: node src/server.js', 'red');
+    } finally {
+      btn.disabled    = false;
+      btn.textContent = 'Confirm Registration 🚀';
+    }
+  });
+
+  function showMsg(text, color) {
+    const msg = document.getElementById('regMessage');
+    const colors = {
+      amber: 'mt-4 text-sm font-bold text-amber-600',
+      green: 'mt-4 text-sm font-bold text-emerald-600',
+      red:   'mt-4 text-sm font-bold text-red-600',
+    };
+    msg.textContent = text;
+    msg.className   = colors[color] || colors.red;
+    msg.classList.remove('hidden');
+    // Scroll message into view on mobile
+    msg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+</script>
+</body></html>

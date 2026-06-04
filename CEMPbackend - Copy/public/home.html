@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The Kinetic Pulse | The Neon Campus Hub</title>
+<link href="/tailwind-offline.js" rel="stylesheet">
+<script src="tailwind-offline.js"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-low": "#f9edff",
+              "tertiary-fixed-dim": "#ff7792",
+              "error-dim": "#a70138",
+              "inverse-primary": "#9d79ff",
+              "surface-bright": "#fdf3ff",
+              "secondary-fixed": "#4af8e3",
+              "primary": "#6a1cf6",
+              "primary-fixed-dim": "#a07dff",
+              "on-surface": "#38274c",
+              "on-secondary-fixed-variant": "#00655b",
+              "tertiary-container": "#ff8fa3",
+              "tertiary": "#b70047",
+              "on-tertiary-fixed-variant": "#77002b",
+              "on-tertiary": "#ffeff0",
+              "on-primary-container": "#2a0070",
+              "secondary-dim": "#005a51",
+              "surface-container": "#f3e2ff",
+              "secondary": "#00675d",
+              "on-tertiary-fixed": "#390010",
+              "on-secondary-container": "#005b51",
+              "on-secondary": "#c0fff4",
+              "tertiary-dim": "#a1003d",
+              "primary-container": "#ac8eff",
+              "primary-fixed": "#ac8eff",
+              "on-primary-fixed": "#000000",
+              "on-secondary-fixed": "#00463f",
+              "on-surface-variant": "#67537c",
+              "on-tertiary-container": "#670024",
+              "background": "#fdf3ff",
+              "surface-tint": "#6a1cf6",
+              "on-primary": "#f7f0ff",
+              "primary-dim": "#5d00e3",
+              "on-primary-fixed-variant": "#350088",
+              "inverse-on-surface": "#aa94c1",
+              "surface": "#fdf3ff",
+              "outline-variant": "#bba4d2",
+              "surface-variant": "#ebd4ff",
+              "on-error-container": "#510017",
+              "secondary-container": "#4af8e3",
+              "surface-container-highest": "#ebd4ff",
+              "inverse-surface": "#16052a",
+              "error-container": "#f74b6d",
+              "surface-container-lowest": "#ffffff",
+              "surface-container-high": "#efdbff",
+              "error": "#b41340",
+              "outline": "#836e99",
+              "tertiary-fixed": "#ff8fa3",
+              "secondary-fixed-dim": "#33e9d5",
+              "surface-dim": "#e5caff",
+              "on-error": "#ffefef",
+              "on-background": "#38274c"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Manrope"],
+              "label": ["Manrope"]
+            },
+            borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+          },
+        },
+      }
+      // 1. Check if Dark Mode was saved in the browser's memory
+      if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+           document.documentElement.classList.add('dark');
+       } else {
+           document.documentElement.classList.remove('dark');
+       }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(253, 243, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #6a1cf6 0%, #ac8eff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #6a1cf6 0%, #ac8eff 100%);
+        }
+        .ambient-shadow {
+            box-shadow: 0px 20px 40px rgba(56, 39, 76, 0.06);
+        }
+
+          /* ── dark mode body ── */
+        .dark body,.dark{background:#0f0820;color:#f7f0ff;}
+        .dark .card{background:rgba(255,255,255,0.04);border-color:rgba(160,125,255,0.15);}
+        .dark .nav-header{background:rgba(15,8,32,0.85);}
+        .dark .sidebar{background:#130a22;}
+        .dark .field-value{background:rgba(255,255,255,0.06);color:#e8d8ff;}
+        .dark .section-label{color:#a07dff;}
+        .dark .toggle-bg.on{background:#6a1cf6;}
+        .dark footer{background:#130a22;}
+
+        
+  /* ── Dark theme preview ── */
+  .preview-dark{background:#1a0e30;padding:14px;}
+  .preview-dark .bar{height:8px;border-radius:4px;margin-bottom:6px;}
+  .preview-dark .bar-1{background:#3d2070;width:60%;}
+  .preview-dark .bar-2{background:#2d1560;width:80%;}
+  .preview-dark .chips{display:flex;gap:6px;margin-top:8px;}
+  .preview-dark .chip{height:20px;border-radius:6px;background:#5c2fbf;}
+  .preview-dark .chip-1{width:40px;}
+  .preview-dark .chip-2{width:50px;}
+  .preview-dark .chip-3{width:35px;}
+    </style>
+    <link rel="stylesheet" href="/fonts.css">
+</head>
+<body class="min-h-screen">
+<!-- Top Navigation Shell -->
+<header class="fixed top-0 w-full z-50 bg-purple-50/80 dark:bg-slate-950/80 backdrop-blur-xl shadow-sm flex justify-between items-center px-8 h-20 w-full max-w-full">
+<div class="text-2xl font-extrabold tracking-tighter text-violet-800 dark:text-violet-200 font-headline">
+            College Event Management Portal
+        </div>
+<nav class="hidden md:flex items-center gap-8 font-['Plus_Jakarta_Sans'] font-medium text-sm tracking-tight">
+<a class="text-violet-700 dark:text-violet-300 font-bold border-b-2 border-violet-600 pb-1" href="/home.html">Discover</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-violet-500 hover:opacity-80 transition-all duration-300" href="/registration.html">My Registrations</a>
+<a id="manage-event-btn" style="display:none;" class="text-slate-600 dark:text-slate-400 hover:text-violet-500 hover:opacity-80 transition-all duration-300" href="/event.html">Manage Events</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-violet-500 hover:opacity-80 transition-all duration-300" href="/schedule.html">Schedule</a>
+</nav>
+<button id="theme-toggle" class="p-2 bg-secondary-fixed rounded-lg">
+    🌙 Toggle Dark Mode
+</button>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-slate-600 dark:text-slate-400 hover:opacity-80 scale-95 active:scale-90 transition-all">notifications</button>
+<a href = "login-student.html">
+<button class="material-symbols-outlined text-slate-600 dark:text-slate-400 hover:opacity-80 scale-95 active:scale-90 transition-all">account_circle</button>
+</a>
+</div>
+</header>
+<!-- Side Navigation (Web) -->
+<aside class="hidden lg:flex flex-col h-screen fixed left-0 top-0 pt-24 bg-purple-50 dark:bg-slate-950 w-64 border-r-0 z-40">
+<div class="px-6 mb-8">
+<h2 class="font-black text-xl text-violet-700 font-headline">Pulse Portal</h2>
+<p class="text-xs text-on-surface-variant font-label uppercase tracking-widest opacity-70">Academic Hub</p>
+</div>
+<div class="flex flex-col gap-1 font-['Plus_Jakarta_Sans'] text-base">
+<a class="bg-violet-100 dark:bg-violet-900/30 text-violet-800 dark:text-violet-200 rounded-full font-bold mx-2 flex items-center gap-4 px-6 py-3 transition-colors duration-200" href="/home.html">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+                Home
+            </a>
+<a class="text-slate-500 dark:text-slate-400 px-6 py-3 flex items-center gap-4 hover:bg-purple-100/50 dark:hover:bg-slate-800/50 transition-colors duration-200" href="/registration.html">
+<span class="material-symbols-outlined">event</span>
+                Registration
+            </a>
+<!a class="text-slate-500 dark:text-slate-400 px-6 py-3 flex items-center gap-4 hover:bg-purple-100/50 dark:hover:bg-slate-800/50 transition-colors duration-200" href="#">
+<!span class="material-symbols-outlined">
+<a class="text-slate-500 dark:text-slate-400 px-6 py-3 flex items-center gap-4 hover:bg-purple-100/50 dark:hover:bg-slate-800/50 transition-colors duration-200" href="/schedule.html">
+<span class="material-symbols-outlined">school</span>
+                Schedule
+            </a>
+<a class="text-slate-500 dark:text-slate-400 px-6 py-3 flex items-center gap-4 hover:bg-purple-100/50 dark:hover:bg-slate-800/50 transition-colors duration-200" href="/settings.html">
+<span class="material-symbols-outlined">settings</span>
+                Settings
+            </a>
+</div>
+</aside>
+<main class="lg:ml-64 pt-20">
+<!-- Hero Section -->
+<section class="relative px-8 py-16 md:py-24 overflow-hidden">
+<div class="absolute top-0 right-0 -z-10 w-2/3 h-full bg-gradient-to-bl from-surface-container to-transparent opacity-50 rounded-bl-[10rem]"></div>
+<div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-12">
+<div class="flex-1 space-y-8 text-center md:text-left">
+<h1 class="text-5xl md:text-7xl font-extrabold font-headline leading-[1.1] tracking-tight text-on-surface">
+                        Feel the <span class="text-gradient">Pulse</span> of Your Campus.
+                    </h1>
+<p class="text-lg md:text-xl text-on-surface-variant max-w-xl leading-relaxed">
+                        Whether you're looking to ignite your social life or orchestrate the next big faculty symposium, your journey starts here.
+                    </p>
+<div class="flex flex-wrap gap-4 justify-center md:justify-start pt-4">
+<a href="/schedule.html">
+<button class="px-8 py-4 bg-gradient-primary text-on-primary rounded-full font-bold shadow-xl hover:translate-y-[-4px] transition-all duration-300 flex items-center gap-2">
+                            Explore Events <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</a>
+<button id="manage-event-btn" style="display: none;" class="px-8 py-4 bg-secondary-container text-on-secondary-container rounded-full font-bold shadow-lg hover:translate-y-[-4px] transition-all duration-300"  onclick='location.href="/event.html"'>
+                            Manage Events
+                        </button>
+</div>
+</div>
+<div class="flex-1 relative">
+<div class="rounded-xl overflow-hidden ambient-shadow relative z-10 rotate-2 hover:rotate-0 transition-transform duration-500">
+<img src="vibrant.png" alt="Student Event" class="w-full aspect-[4/5] object-cover" data-alt="dynamic crowd of diverse college students celebrating at an outdoor festival with colorful lighting and energetic atmosphere" >
+<div class="absolute bottom-0 left-0 right-0 glass-panel p-6 m-4 rounded-lg">
+<p class="font-headline font-bold text-lg dark:text-black">Live Now</p>
+<p class="text-sm text-on-surface-variant font-label">Trending in Main Plaza</p>
+</div>
+</div>
+<!-- Decorative Floating Element -->
+<div class="absolute -bottom-6 -left-6 w-32 h-32 "></div>
+</div>
+</div>
+</section>
+<!-- Trending Bento Grid -->
+<section class="px-8 py-20 ">
+<div class="max-w-7xl mx-auto">
+<div class="flex justify-between items-end mb-12">
+<div>
+<span class="text-primary font-bold text-sm tracking-widest uppercase mb-2 block">What's Hot</span>
+<h2 class="text-4xl font-extrabold font-headline">Trending Events</h2>
+</div>
+<a class="text-primary font-bold flex items-center gap-2 " href="#">
+                        View all <span class="material-symbols-outlined">open_in_new</span>
+</a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+<!-- Featured Large Card -->
+<div class="md:col-span-8 group relative overflow-hidden rounded-lg bg-surface-container-lowest ambient-shadow transition-transform duration-500 hover:scale-[1.01]">
+<div class="h-[400px] w-full overflow-hidden">
+<img src="eventimg.png" alt="Academic Expo" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="large futuristic lecture hall with neon purple accent lighting and high-tech displays for an academic conference">
+</div>
+<div class="p-8 space-y-4">
+<div class="flex gap-3">
+<span class="bg-secondary-container text-on-secondary-container px-4 py-1 rounded-md text-xs font-bold font-label uppercase">Faculty</span>
+<span class="bg-tertiary-container text-on-tertiary-container px-4 py-1 rounded-md text-xs font-bold font-label uppercase">High Priority</span>
+</div>
+<h3 class="text-3xl font-bold font-headline dark:text-black">AI Ethics Symposium: Future of Campus</h3>
+<p class="text-on-surface-variant max-w-2xl">Join Dr. Aris Thorne and global leaders for a three-day summit on the integration of neural networks in academic research.</p>
+<div class="flex items-center justify-between pt-4 border-t border-surface-variant">
+<div class="flex items-center gap-4 text-on-surface-variant text-sm font-label">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">calendar_today</span> Oct 24-26</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">location_on</span> Great Hall</span>
+</div>
+<button class="bg-primary text-on-primary px-8 py-3 rounded-full font-bold hover:shadow-lg transition-all">Register</button>
+</div>
+</div>
+</div>
+<!-- Side Bento Column -->
+<div class="md:col-span-4 flex flex-col gap-8">
+<!-- Small Card 1 -->
+<div class="flex-1 bg-surface-container-lowest rounded-lg p-6 ambient-shadow hover:translate-x-2 transition-transform">
+<div class="flex justify-between items-start mb-4">
+<div class="w-12 h-12 bg-purple-100 rounded-md flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">music_note</span>
+</div>
+<span class="text-tertiary font-bold text-xs dark:text-black">Live Now</span>
+</div>
+<h4 class="text-xl font-bold font-headline mb-2 dark:text-black">Sunset Rhythms</h4>
+<p class="text-sm text-on-surface-variant mb-4 dark:text-black">Acoustic session at the North Quad fountain. Coffee on us.</p>
+<button class="text-primary font-bold text-sm flex items-center gap-2 ">Join Lobby <span class="material-symbols-outlined text-sm">east</span></button>
+</div>
+<!-- Small Card 2 -->
+<div class="flex-1 bg-surface-container-lowest rounded-lg p-6 ambient-shadow hover:translate-x-2 transition-transform">
+<div class="flex justify-between items-start mb-4">
+<div class="w-12 h-12 bg-teal-100 rounded-md flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">sports_basketball</span>
+</div>
+<span class="text-on-surface-variant font-bold text-xs">Tomorrow</span>
+</div>
+<h4 class="text-xl font-bold font-headline mb-2 dark:text-black" >Varsity Finals</h4>
+<p class="text-sm text-on-surface-variant mb-4">The Pulses vs. The Anchors. Don't miss the tip-off at 7 PM.</p>
+<button class="text-primary font-bold text-sm flex items-center gap-2">Get Tickets <span class="material-symbols-outlined text-sm">east</span></button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Role Based Utility -->
+<section class="px-8 py-24">
+<div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+<div class="order-2 md:order-1">
+<div class="relative inline-block">
+<img src="staff.png" alt="Staff Dashboard" class="rounded-lg ambient-shadow w-full max-w-lg grayscale hover:grayscale-0 transition-all duration-500" data-alt="professional academic administrator using a sleek tablet to manage an event dashboard with clean charts and purple interface">
+<div class="absolute -top-6 -right-6 glass-panel p-6 rounded-lg ambient-shadow max-w-[200px]">
+<p class="text-xs font-bold text-primary mb-1">REAL-TIME DATA</p>
+<p class="text-sm font-bold">1.2k Registrations in 2 hours</p>
+</div>
+</div>
+</div>
+<div class="order-1 md:order-2 space-y-6">
+<h2 class="text-4xl font-extrabold font-headline">For Faculty &amp; Organizers</h2>
+<p class="text-lg text-on-surface-variant leading-relaxed">
+                        The Kinetic Pulse isn't just for students. Our administration suite provides powerful tools for attendance tracking, resource management, and campus-wide communications.
+                    </p>
+<ul class="space-y-4">
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">check_circle</span>
+<span class="font-medium">Automated room booking &amp; logistics</span>
+</li>
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">check_circle</span>
+<span class="font-medium">Direct push notifications to students</span>
+</li>
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">check_circle</span>
+<span class="font-medium">Advanced engagement analytics</span>
+</li>
+</ul>
+<button class="mt-4 px-10 py-4 outline outline-2 outline-primary text-primary rounded-full font-bold hover:bg-primary hover:text-on-primary transition-all duration-300">
+                        Request Admin Access
+                    </button>
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="bg-purple-50 dark:bg-slate-950 w-full py-12 px-8 flex flex-col md:flex-row justify-between items-center gap-6 border-t-0">
+<div class="text-center md:text-left">
+<h3 class="text-lg font-bold text-slate-900 dark:text-slate-100 mb-2 font-headline">The Kinetic Pulse</h3>
+<p class="font-['Manrope'] text-xs uppercase tracking-widest text-slate-500">© 2024 The Kinetic Pulse. Designed for the Neon Campus.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-8">
+<a class="font-['Manrope'] text-xs uppercase tracking-widest text-slate-500 hover:text-violet-500 transition-opacity underline decoration-violet-500 decoration-2 underline-offset-4" href="#">Privacy Policy</a>
+<a class="font-['Manrope'] text-xs uppercase tracking-widest text-slate-500 hover:text-violet-500 transition-opacity underline decoration-violet-500 decoration-2 underline-offset-4" href="#">Student Handbook</a>
+<a class="font-['Manrope'] text-xs uppercase tracking-widest text-slate-500 hover:text-violet-500 transition-opacity underline decoration-violet-500 decoration-2 underline-offset-4" href="#">Contact Support</a>
+<a class="font-['Manrope'] text-xs uppercase tracking-widest text-slate-500 hover:text-violet-500 transition-opacity underline decoration-violet-500 decoration-2 underline-offset-4" href="#">University Site</a>
+</div>
+</footer>
+</main>
+<!-- Mobile Navigation Dock -->
+<nav class="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[90%] glass-panel rounded-xl ambient-shadow p-4 flex justify-around items-center">
+<button class="flex flex-col items-center gap-1 text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="text-[10px] font-bold uppercase tracking-widest">Home</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined">explore</span>
+<span class="text-[10px] font-bold uppercase tracking-widest">Explore</span>
+</button>
+<button class="w-12 h-12 bg-gradient-primary rounded-full flex items-center justify-center text-white shadow-lg -mt-10">
+<span class="material-symbols-outlined">add</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined">calendar_month</span>
+<span class="text-[10px] font-bold uppercase tracking-widest">Registrations</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined">person</span>
+<span class="text-[10px] font-bold uppercase tracking-widest">Profile</span>
+</button>
+</nav>
+<script>
+    var themeToggleBtn = document.getElementById('theme-toggle');
+
+    themeToggleBtn.addEventListener('click', function() {
+    // If dark mode is currently on
+    if (document.documentElement.classList.contains('dark')) {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('color-theme', 'light');
+    } else {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('color-theme', 'dark');
+    }
+    });
+
+    async function showTeacherFeatures() {
+    try {
+        const response = await fetch('/api/auth/me');
+        const result = await response.json();
+
+        if (result.success && result.user.role === 'teacher') {
+            // Show the button only for teachers
+            document.getElementById('manage-events-btn').style.display = 'inline-block';
+
+             document.addEventListener("DOMContentLoaded", () => {
+        // 1. Get the role from localStorage (make sure you set this during login!)
+        const userRole = localStorage.getItem('role'); 
+        const manageBtn = document.getElementById('manage-events-btn');
+
+        // 2. Only show if the user is a teacher
+        if (userRole === 'teacher') {
+            manageBtn.style.display = 'inline-block';
+        } else {
+            manageBtn.style.display = 'none';
+        }
+        });
+
+        }
+    } catch (err) {
+        console.log("Not logged in or guest user");
+    }
+}
+showTeacherFeatures();
+</script>
+</body></html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Schedule — The Kinetic Pulse</title>
+<script src="tailwind-offline.js"></script>
+<link rel="stylesheet" href="fonts.css">
+<script>
+  tailwind.config = {
+    darkMode:"class",
+    theme:{extend:{
+      colors:{
+        "surface-container-low":"#f9edff","surface-container":"#f3e2ff",
+        "surface-container-lowest":"#ffffff","surface-container-high":"#efdbff",
+        "surface-container-highest":"#ebd4ff","primary":"#6a1cf6",
+        "primary-container":"#ac8eff","on-primary":"#f7f0ff",
+        "on-surface":"#38274c","on-surface-variant":"#67537c",
+        "secondary-container":"#4af8e3","on-secondary-container":"#005b51",
+        "tertiary-container":"#ff8fa3","on-tertiary-container":"#670024",
+        "outline-variant":"#bba4d2","error":"#b41340",
+      },
+      fontFamily:{"headline":["Plus Jakarta Sans"],"body":["Manrope"],"label":["Manrope"]},
+      borderRadius:{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},
+    }},
+  }
+  // 1. Check if Dark Mode was saved in the browser's memory
+      if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+           document.documentElement.classList.add('dark');
+       } else {
+           document.documentElement.classList.remove('dark');
+       }
+</script>
+<style>
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
+  body{background-color:#fdf3ff;color:#38274c;font-family:'Manrope',sans-serif;}
+  h1,h2,h3{font-family:'Plus Jakarta Sans',sans-serif;}
+  .kinetic-gradient{background:linear-gradient(135deg,#6a1cf6 0%,#ac8eff 100%);}
+
+  /* Category badge colours */
+  .badge-Workshop  {background:#f3e2ff;color:#6a1cf6;}
+  .badge-Academic  {background:#4af8e3;color:#005b51;}
+  .badge-Cultural  {background:#ff8fa3;color:#670024;}
+  .badge-Technical {background:#efdbff;color:#350088;}
+  .badge-Sports    {background:#d1fae5;color:#065f46;}
+  .badge-Social    {background:#fde68a;color:#92400e;}
+
+  /* Skeleton shimmer */
+  @keyframes shimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}
+  .skeleton{background:linear-gradient(90deg,#f3e2ff 25%,#ebd4ff 50%,#f3e2ff 75%);background-size:600px 100%;animation:shimmer 1.4s infinite;}
+
+  /* Card hover */
+  .event-card{transition:transform .25s,box-shadow .25s;}
+  .event-card:hover{transform:translateY(-4px);box-shadow:0 20px 48px rgba(56,39,76,.12);}
+
+  /* Filter chip active */
+  .filter-chip.active{background:#6a1cf6;color:#f7f0ff;}
+  .filter-chip{transition:all .2s;}
+
+   /* ── dark mode body ── */
+        .dark body,.dark{background:#0f0820;color:#f7f0ff;}
+        .dark .card{background:rgba(255,255,255,0.04);border-color:rgba(160,125,255,0.15);}
+        .dark .nav-header{background:rgba(15,8,32,0.85);}
+        .dark .sidebar{background:#130a22;}
+        .dark .field-value{background:rgba(255,255,255,0.06);color:#e8d8ff;}
+        .dark .section-label{color:#a07dff;}
+        .dark .toggle-bg.on{background:#6a1cf6;}
+        .dark footer{background:#130a22;}
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- Nav -->
+<nav class="fixed top-0 w-full z-50 bg-purple-50/80 dark:bg-slate-950/80 backdrop-blur-xl shadow-sm flex justify-between items-center px-8 h-20">
+  <div class="text-2xl font-extrabold tracking-tighter text-violet-800 font-headline">The Kinetic Pulse</div>
+  <div class="hidden md:flex items-center gap-8 font-['Plus_Jakarta_Sans'] font-medium text-sm tracking-tight">
+    <a class="text-slate-600 hover:text-violet-500 transition-all" href="/home.html">Discover</a>
+    <a class="text-slate-600 hover:text-violet-500 transition-all" href="/registration.html">My Registrations</a>
+    <a  id="manage-event-btn" style="display:none;" class="text-slate-600 hover:text-violet-500 transition-all" id="manageEventsNavLink" style="display:none" href="/event.html">Manage Events</a>
+    <a class="text-violet-700 font-bold border-b-2 border-violet-600 pb-1" href="/schedule.html">Schedule</a>
+  </div>
+  <div class="flex items-center gap-3">
+    <div id="navUserChip" style="display:none" class="hidden md:flex items-center gap-2 bg-violet-100 rounded-full px-3 py-1.5">
+      <span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings:'FILL' 1">account_circle</span>
+      <span id="navUserName" class="text-xs font-bold text-violet-800"></span>
+    </div>
+    <a id="navLoginBtn" href="/login-student.html" class="text-xs font-bold text-primary border border-primary rounded-full px-4 py-2 hover:bg-primary hover:text-white transition-all">Sign In</a>
+  </div>
+</nav>
+
+<!-- Sidebar -->
+<aside class="hidden lg:flex flex-col h-screen fixed left-0 top-0 pt-24 -purple-50 w-64 z-40">
+  <div class="px-6 mb-8">
+    <h2 class="font-black text-xl text-violet-700 font-headline">Pulse Portal</h2>
+    <p class="text-xs text-on-surface-variant uppercase tracking-widest opacity-70">Academic Hub</p>
+  </div>
+  <div class="flex flex-col gap-1 font-['Plus_Jakarta_Sans'] text-base">
+    <a class="text-slate-500 px-6 py-3 flex items-center gap-4 hover:bg-purple-100/50 transition-colors" href="/home.html"><span class="material-symbols-outlined">dashboard</span> Home</a>
+    <a class="text-slate-500 px-6 py-3 flex items-center gap-4 hover:bg-purple-100/50 transition-colors" href="/registration.html"><span class="material-symbols-outlined">app_registration</span> Registrations</a>
+    <a class="bg-violet-100 text-violet-800 rounded-full font-bold mx-2 flex items-center gap-4 px-6 py-3" href="/schedule.html"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">calendar_month</span> Schedule</a>
+    <a class="text-slate-500 px-6 py-3 flex items-center gap-4 hover:bg-purple-100/50 transition-colors teacher-only" style="display:none" href="/event.html"><span class="material-symbols-outlined">event</span> Manage Events</a>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="lg:ml-64 pt-20">
+
+  <!-- Hero Banner -->
+  <section class="relative px-8 py-14 overflow-hidden" style="background:linear-gradient(135deg,#6a1cf6 0%,#ac8eff 100%);">
+    <div class="absolute inset-0 opacity-10" style="background-image:linear-gradient(rgba(255,255,255,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.15) 1px,transparent 1px);background-size:40px 40px;"></div>
+    <div class="max-w-4xl mx-auto relative z-10">
+      <span class="inline-block bg-white/20 text-white text-xs font-bold uppercase tracking-widest px-4 py-1 rounded-full mb-4">Campus Events</span>
+      <h1 class="text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-tight mb-4">Event Schedule</h1>
+      <p class="text-white/75 text-lg max-w-xl">All upcoming campus events in one place. Find what excites you, see the details, and register.</p>
+    </div>
+  </section>
+
+  <!-- Filter Bar -->
+  <section class="sticky top-20 z-30 bg-surface/90 backdrop-blur-md border-b border-outline-variant/20 px-8 py-4">
+    <div class="max-w-7xl mx-auto flex items-center gap-3 flex-wrap">
+      <span class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mr-2">Filter:</span>
+      <button class="filter-chip active text-xs font-bold px-4 py-2 rounded-full bg-surface-container text-on-surface-variant" data-filter="all">All Events</button>
+      <button class="filter-chip text-xs font-bold px-4 py-2 rounded-full bg-surface-container text-on-surface-variant" data-filter="Workshop">Workshop</button>
+      <button class="filter-chip text-xs font-bold px-4 py-2 rounded-full bg-surface-container text-on-surface-variant" data-filter="Academic">Academic</button>
+      <button class="filter-chip text-xs font-bold px-4 py-2 rounded-full bg-surface-container text-on-surface-variant" data-filter="Cultural">Cultural</button>
+      <button class="filter-chip text-xs font-bold px-4 py-2 rounded-full bg-surface-container text-on-surface-variant" data-filter="Technical">Technical</button>
+      <button class="filter-chip text-xs font-bold px-4 py-2 rounded-full bg-surface-container text-on-surface-variant" data-filter="Sports">Sports</button>
+      <button class="filter-chip text-xs font-bold px-4 py-2 rounded-full bg-surface-container text-on-surface-variant" data-filter="Social">Social</button>
+      <!-- Search -->
+      <div class="ml-auto flex items-center bg-surface-container-low rounded-full px-4 py-2 gap-2">
+        <span class="material-symbols-outlined text-on-surface-variant text-base">search</span>
+        <input id="searchInput" type="text" placeholder="Search events…" class="bg-transparent border-none text-sm text-on-surface placeholder-on-surface-variant focus:outline-none w-40">
+      </div>
+    </div>
+  </section>
+
+  <!-- Events Grid -->
+  <section class="px-8 py-12">
+    <div class="max-w-7xl mx-auto">
+
+      <!-- Result count -->
+      <div class="flex items-center justify-between mb-8">
+        <p id="resultCount" class="text-sm text-on-surface-variant font-bold">Loading events…</p>
+      </div>
+
+      <!-- Skeleton loaders (shown while fetching) -->
+      <div id="skeletons" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+        <div class="skeleton rounded-lg h-80"></div>
+        <div class="skeleton rounded-lg h-80"></div>
+        <div class="skeleton rounded-lg h-80"></div>
+      </div>
+
+      <!-- Event cards injected here -->
+      <div id="eventsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 hidden"></div>
+
+      <!-- Empty state -->
+      <div id="emptyState" class="hidden text-center py-24">
+        <div class="w-24 h-24 rounded-full bg-surface-container mx-auto flex items-center justify-center mb-6">
+          <span class="material-symbols-outlined text-4xl text-on-surface-variant">event_busy</span>
+        </div>
+        <h3 class="text-2xl font-bold font-headline mb-2">No events found</h3>
+        <p class="text-on-surface-variant">Try a different filter or check back later.</p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="lg:ml-64 bg-purple-50 w-full py-12 px-8 flex flex-col md:flex-row justify-between items-center gap-6 border-t border-outline-variant/20">
+  <div>
+    <h3 class="text-lg font-bold text-slate-900 font-headline">The Kinetic Pulse</h3>
+    <p class="text-xs uppercase tracking-widest text-slate-500">© 2024 The Kinetic Pulse · Neon Campus</p>
+  </div>
+  <div class="flex flex-wrap gap-6">
+    <a class="text-xs uppercase tracking-widest text-slate-500 hover:text-violet-500 underline decoration-violet-500 decoration-2 underline-offset-4" href="#">Privacy Policy</a>
+    <a class="text-xs uppercase tracking-widest text-slate-500 hover:text-violet-500 underline decoration-violet-500 decoration-2 underline-offset-4" href="#">Contact Support</a>
+    <a class="text-xs uppercase tracking-widest text-slate-500 hover:text-violet-500 underline decoration-violet-500 decoration-2 underline-offset-4" href="#">University Site</a>
+  </div>
+</footer>
+
+<script>
+// ════════════════════════════════════════════════════════════════════════════
+//  SCHEDULE PAGE SCRIPT
+// ════════════════════════════════════════════════════════════════════════════
+
+let allEvents    = [];
+let activeFilter = 'all';
+
+// ── Auth: check role, show teacher UI if needed ───────────────────────────
+(async () => {
+  try {
+    const res  = await fetch('/api/auth/me', { credentials: 'include' });
+    const data = await res.json();
+    if (data.success && data.user) {
+      const u = data.user;
+      // Show user chip
+      document.getElementById('navUserName').textContent = u.name || u.fullName || 'User';
+      document.getElementById('navUserChip').style.display = 'flex';
+      document.getElementById('navLoginBtn').style.display = 'none';
+      // Show Manage Events for teachers
+      if (u.role === 'teacher' || u.role === 'admin') {
+        document.getElementById('manageEventsNavLink').style.display = '';
+        document.querySelectorAll('.teacher-only').forEach(el => el.style.display = '');
+      }
+    }
+  } catch { /* guest */ }
+})();
+
+// ── Fetch all events from backend ─────────────────────────────────────────
+async function loadEvents() {
+  try {
+    const res  = await fetch('/api/events', { credentials: 'include' });
+    const data = await res.json();
+    allEvents = data.success ? data.data : [];
+    renderEvents();
+  } catch (err) {
+    document.getElementById('skeletons').innerHTML =
+      '<p class="col-span-3 text-center text-error font-bold py-12">Could not load events. Is the server running?</p>';
+  }
+}
+
+// ── Render filtered events ─────────────────────────────────────────────────
+function renderEvents() {
+  const search = document.getElementById('searchInput').value.toLowerCase().trim();
+
+  const filtered = allEvents.filter(e => {
+    const matchCat  = activeFilter === 'all' || e.category === activeFilter;
+    const matchSearch = !search ||
+      e.title.toLowerCase().includes(search) ||
+      (e.description || '').toLowerCase().includes(search) ||
+      (e.venue?.name || '').toLowerCase().includes(search);
+    return matchCat && matchSearch;
+  });
+
+  // Hide skeletons
+  document.getElementById('skeletons').style.display = 'none';
+
+  const grid  = document.getElementById('eventsGrid');
+  const empty = document.getElementById('emptyState');
+  const count = document.getElementById('resultCount');
+
+  if (filtered.length === 0) {
+    grid.classList.add('hidden');
+    empty.classList.remove('hidden');
+    count.textContent = '0 events found';
+    return;
+  }
+
+  empty.classList.add('hidden');
+  grid.classList.remove('hidden');
+  count.textContent = filtered.length + ' event' + (filtered.length !== 1 ? 's' : '') + ' found';
+  grid.innerHTML = filtered.map(buildCard).join('');
+}
+
+// ── Build one event card ───────────────────────────────────────────────────
+function buildCard(event) {
+  console.log("Checking event data for:", event.title, "Image is:", event.coverImage);
+  const date      = event.date ? new Date(event.date) : null;
+  const dateStr   = date ? date.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+  const timeStr   = event.startTime || '—';
+  const venue     = event.venue?.name || 'TBA';
+  const block     = event.venue?.block ? ' · ' + event.venue.block : '';
+  const badge     = 'badge-' + (event.category || 'Academic');
+  const imgSrc = event.coverImage 
+               ? event.coverImage : "/talentsearch.png";
+  const spots     = event.spotsRemaining !== undefined
+    ? event.spotsRemaining + ' spots left'
+    : (event.capacity ? event.capacity + ' capacity' : '');
+
+  // Colour the date block based on how soon the event is
+  const now      = new Date();
+  const diffDays = date ? Math.ceil((date - now) / (1000*60*60*24)) : 999;
+  const urgency  = diffDays <= 3 ? 'bg-error text-white'
+                 : diffDays <= 7 ? 'bg-amber-100 text-amber-800'
+                 : 'bg-primary-container text-on-surface';
+
+  return `
+  <article class="event-card bg-surface-container-lowest rounded-lg overflow-hidden flex flex-col h-full">
+    <!-- Cover Image -->
+    <div class="relative h-48 overflow-hidden bg-surface-container">
+      <img src="${imgSrc}" alt="${event.title}" class="w-full h-full object-cover"
+           onerror="this.src="/>
+      <div class="absolute top-3 left-3">
+        <span class="text-xs font-bold px-3 py-1 rounded-md ${badge}">${event.category || 'Academic'}</span>
+      </div>
+      ${diffDays <= 3 && diffDays >= 0 ? '<div class="absolute top-3 right-3 bg-error text-white text-xs font-bold px-3 py-1 rounded-md">Soon!</div>' : ''}
+    </div>
+
+    <!-- Content -->
+    <div class="p-6 flex flex-col flex-1">
+
+      <!-- Date + Time chips -->
+      <div class="flex items-center gap-2 mb-3 flex-wrap">
+        <span class="inline-flex items-center gap-1 text-xs font-bold ${urgency} px-3 py-1 rounded-full">
+          <span class="material-symbols-outlined text-xs" style="font-size:14px">calendar_today</span>
+          ${dateStr}
+        </span>
+        <span class="inline-flex items-center gap-1 text-xs font-bold bg-surface-container text-on-surface-variant px-3 py-1 rounded-full">
+          <span class="material-symbols-outlined text-xs" style="font-size:14px">schedule</span>
+          ${timeStr}
+        </span>
+      </div>
+
+      <!-- Title -->
+      <h3 class="text-xl font-bold text-on-surface font-headline mb-2 leading-tight">${event.title}</h3>
+
+      <!-- Description -->
+      <p class="text-sm text-on-surface-variant leading-relaxed mb-4 line-clamp-2">${event.description || 'No description provided.'}</p>
+
+      <!-- Venue + Spots -->
+      <div class="flex items-center gap-4 text-sm text-on-surface-variant mb-4">
+        <span class="flex items-center gap-1">
+          <span class="material-symbols-outlined text-primary" style="font-size:16px">location_on</span>
+          ${venue}${block}
+        </span>
+        ${spots ? `<span class="flex items-center gap-1"><span class="material-symbols-outlined text-primary" style="font-size:16px">group</span>${spots}</span>` : ''}
+      </div>
+
+      <!-- Department tag -->
+      ${event.department ? `<p class="text-xs text-on-surface-variant mb-4"><span class="material-symbols-outlined text-xs" style="font-size:13px;vertical-align:middle">school</span> ${event.department}</p>` : ''}
+
+      <!-- CTA -->
+      <div class="mt-auto pt-4 border-t border-surface-container-high/30">
+        <a href="/registration.html?eventId=${event._id}&eventName=${encodeURIComponent(event.title)}"
+           class="w-full kinetic-gradient text-white font-bold py-3 rounded-full text-sm text-center block hover:opacity-90 transition-all shadow-md">
+          Register Now →
+        </a>
+      </div>
+
+    </div>
+  </article>`;
+}
+
+// ── Filter chips ───────────────────────────────────────────────────────────
+document.querySelectorAll('.filter-chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    renderEvents();
+  });
+});
+
+// ── Search input ───────────────────────────────────────────────────────────
+document.getElementById('searchInput').addEventListener('input', () => renderEvents());
+
+// ------Image Input --------------
+const fileInput = document.getElementById('fileInput');
+if(fileInput){
+  fileInput.addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (file) {
+      // Create the temporary link
+      const tempUrl = URL.createObjectURL(file);
+        
+      // 1. Update the preview on the form immediately
+      document.getElementById('previewImg').src = tempUrl;
+        
+      // 2. If you want to see it in the card, update your 'event' object
+      currentEvent.previewUrl = tempUrl; 
+      renderEvents();
+    }
+});
+}
+else{
+  console.log("fileInput not found on this page - skipping listner.");
+}
+
+// ── Boot ───────────────────────────────────────────────────────────────────
+loadEvents();
+</script>
+</body>
+</html>

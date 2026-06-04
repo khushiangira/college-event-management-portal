@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Student Login — The Kinetic Pulse</title>
+<script src="tailwind-offline.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#6a1cf6",
+          "primary-dim": "#5d00e3",
+          "primary-container": "#ac8eff",
+          "on-primary": "#f7f0ff",
+          "surface": "#fdf3ff",
+          "surface-container": "#f3e2ff",
+          "surface-container-low": "#f9edff",
+          "surface-container-high": "#efdbff",
+          "surface-container-lowest": "#ffffff",
+          "on-surface": "#38274c",
+          "on-surface-variant": "#67537c",
+          "secondary-container": "#4af8e3",
+          "on-secondary-container": "#005b51",
+          "outline-variant": "#bba4d2",
+          "error": "#b41340",
+        },
+        fontFamily: {
+          "headline": ["Plus Jakarta Sans"],
+          "body": ["Manrope"],
+        },
+      }
+    }
+  }
+</script>
+<style>
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: #fdf3ff;
+    color: #38274c;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Animated background orbs ── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.35;
+    animation: drift 12s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 { width: 500px; height: 500px; background: #ac8eff; top: -100px; left: -100px; animation-delay: 0s; }
+  .orb-2 { width: 350px; height: 350px; background: #4af8e3; bottom: -80px; right: 10%; animation-delay: -4s; }
+  .orb-3 { width: 250px; height: 250px; background: #ff8fa3; top: 40%; right: -60px; animation-delay: -8s; }
+
+  @keyframes drift {
+    0%   { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(30px, 20px) scale(1.08); }
+  }
+
+  /* ── Card entrance ── */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card-enter { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .card-enter-late { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+  .card-enter-later { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both; }
+
+  /* ── Input focus ring ── */
+  .kinetic-input {
+    width: 100%;
+    background: rgba(243, 226, 255, 0.6);
+    border: 1.5px solid transparent;
+    border-radius: 14px;
+    padding: 14px 14px 14px 48px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.95rem;
+    color: #38274c;
+    transition: all 0.2s ease;
+    outline: none;
+  }
+  .kinetic-input:focus {
+    background: #ffffff;
+    border-color: #6a1cf6;
+    box-shadow: 0 0 0 4px rgba(106, 28, 246, 0.12);
+  }
+  .kinetic-input::placeholder { color: #a594b8; }
+
+  /* ── Pill button ── */
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, #6a1cf6 0%, #ac8eff 100%);
+    color: #f7f0ff;
+    border: none;
+    border-radius: 9999px;
+    padding: 16px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 8px 24px rgba(106, 28, 246, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-primary:hover  { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(106, 28, 246, 0.38); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+  /* ── Role switcher tab ── */
+  .role-tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-decoration: none;
+    color: #67537c;
+  }
+  .role-tab.active {
+    background: linear-gradient(135deg, #6a1cf6 0%, #ac8eff 100%);
+    color: #f7f0ff;
+    box-shadow: 0 4px 14px rgba(106,28,246,0.25);
+  }
+  .role-tab:not(.active):hover { background: #f3e2ff; color: #38274c; }
+
+  /* ── Glass card ── */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(187, 164, 210, 0.3);
+    border-radius: 28px;
+    box-shadow: 0 24px 64px rgba(56, 39, 76, 0.10), 0 2px 0 rgba(255,255,255,0.8) inset;
+  }
+
+  /* ── Decorative pulse ring ── */
+  @keyframes pulseRing {
+    0%   { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(106,28,246,0.4); }
+    70%  { transform: scale(1);    box-shadow: 0 0 0 16px rgba(106,28,246,0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(106,28,246,0); }
+  }
+  .pulse-avatar { animation: pulseRing 2.5s ease-out infinite; }
+
+  /* ── Message states ── */
+  .msg { display: none; font-size: 0.85rem; font-weight: 600; padding: 10px 14px; border-radius: 10px; margin-top: 12px; }
+  .msg.error   { display: block; background: #fff0f3; color: #b41340; border: 1px solid #ffc0cb; }
+  .msg.success { display: block; background: #f0fff9; color: #00675d; border: 1px solid #4af8e3; }
+
+  /* ── Floating label trick ── */
+  .input-wrap { position: relative; }
+  .input-wrap .icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #836e99;
+    pointer-events: none;
+    font-size: 20px;
+  }
+</style>
+<link rel="stylesheet" href="/fonts.css">
+</head>
+<body>
+
+<!-- Background orbs -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- Page -->
+<div class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-12">
+
+  <!-- Logo -->
+  <div class="card-enter mb-8 text-center">
+    <a href="/home.html" class="inline-flex items-center gap-3 group">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary-container flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+        <span class="material-symbols-outlined text-white text-xl" style="font-variation-settings:'FILL' 1;">bolt</span>
+      </div>
+      <span class="text-xl font-extrabold tracking-tighter text-on-surface font-headline">The Kinetic Pulse</span>
+    </a>
+  </div>
+
+  <!-- Card -->
+  <div class="glass-card w-full max-w-md p-8 md:p-10 card-enter-late">
+
+    <!-- Role switcher -->
+    <div class="flex gap-1 p-1 bg-surface-container rounded-full mb-8">
+      <span class="role-tab active">🎓 Student</span>
+      <a href="/login-teacher.html" class="role-tab">👩‍🏫 Teacher</a>
+    </div>
+
+    <!-- Avatar -->
+    <div class="flex justify-center mb-6">
+      <div class="pulse-avatar w-20 h-20 rounded-full bg-gradient-to-br from-secondary-container to-primary-container flex items-center justify-center shadow-xl">
+        <span class="material-symbols-outlined text-4xl text-primary" style="font-variation-settings:'FILL' 1;">school</span>
+      </div>
+    </div>
+
+    <!-- Heading -->
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-extrabold font-headline text-on-surface tracking-tight">Welcome back</h1>
+      <p class="text-on-surface-variant text-sm mt-1">Sign in to your student account</p>
+    </div>
+
+    <!-- Form -->
+    <div class="space-y-4" id="loginForm">
+
+      <!-- Roll Number -->
+      <div class="input-wrap">
+        <span class="material-symbols-outlined icon">badge</span>
+        <input id="rollNo" class="kinetic-input" type="text" placeholder="12345" autocomplete="username"/>
+      </div>
+
+      <!-- Password -->
+      <div class="input-wrap">
+        <span class="material-symbols-outlined icon">lock</span>
+        <input id="password" class="kinetic-input" type="password" placeholder="Password" autocomplete="current-password"/>
+        <button type="button" id="togglePwd" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#836e99;">
+          <span class="material-symbols-outlined" style="font-size:20px;">visibility</span>
+        </button>
+      </div>
+
+      <!-- Forgot password -->
+      <div class="text-right">
+        <a href="#" class="text-xs font-bold text-primary hover:underline">Forgot password?</a>
+      </div>
+
+      <!-- Message area -->
+      <div id="loginMsg" class="msg"></div>
+
+      <!-- Submit -->
+      <button class="btn-primary" id="loginBtn" type="button">
+        Sign In
+        <span class="material-symbols-outlined" style="font-size:20px;">arrow_forward</span>
+      </button>
+
+    </div>
+
+    <!-- Divider -->
+    <div class="flex items-center gap-3 my-6">
+      <div class="flex-1 h-px bg-outline-variant opacity-40"></div>
+      <span class="text-xs text-on-surface-variant font-bold uppercase tracking-widest">or</span>
+      <div class="flex-1 h-px bg-outline-variant opacity-40"></div>
+    </div>
+
+    <!-- Register link -->
+    <p class="text-center text-sm text-on-surface-variant">
+      New student? 
+      <a href="/registration.html" class="font-bold text-primary hover:underline">Register for an event →</a>
+    </p>
+
+  </div>
+
+  <!-- Footer note -->
+  <p class="card-enter-later mt-6 text-xs text-on-surface-variant opacity-60 text-center">
+    © 2024 The Kinetic Pulse · Neon Campus
+  </p>
+
+</div>
+
+<script>
+  // ── Toggle password visibility ──────────────────────────────────────────────
+  const toggleBtn = document.getElementById('togglePwd');
+  const pwdInput  = document.getElementById('password');
+  toggleBtn.addEventListener('click', () => {
+    const isText = pwdInput.type === 'text';
+    pwdInput.type = isText ? 'password' : 'text';
+    toggleBtn.querySelector('span').textContent = isText ? 'visibility' : 'visibility_off';
+  });
+
+  // ── Allow Enter key to submit ───────────────────────────────────────────────
+  document.getElementById('rollNo').addEventListener('keydown',   e => { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('loginBtn').addEventListener('click', doLogin);
+
+  function showMsg(text, type) {
+    const el = document.getElementById('loginMsg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+
+  async function doLogin() {
+    const rollNo   = document.getElementById('rollNo').value.trim();
+    const password = document.getElementById('password').value;
+    const btn      = document.getElementById('loginBtn');
+
+    if (!rollNo || !password) {
+      showMsg('⚠️  Please enter your roll number and password.', 'error');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span style="display:inline-block;width:18px;height:18px;border:2px solid #f7f0ff;border-top-color:transparent;border-radius:50%;animation:spin 0.7s linear infinite"></span> Signing in…';
+
+    try {
+      const res  = await fetch('/api/auth/student/login', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ rollNo, password }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        showMsg('✅  Login successful! Redirecting…', 'success');
+        setTimeout(() => { window.location.href = '/home.html'; }, 800);
+      } else {
+        showMsg('❌  ' + (data.message || 'Invalid credentials.'), 'error');
+        btn.disabled = false;
+        btn.innerHTML = 'Sign In <span class="material-symbols-outlined" style="font-size:20px;">arrow_forward</span>';
+      }
+    } catch (err) {
+      showMsg('❌  Cannot reach server. Is it running?', 'error');
+      btn.disabled = false;
+      btn.innerHTML = 'Sign In <span class="material-symbols-outlined" style="font-size:20px;">arrow_forward</span>';
+    }
+  }
+</script>
+
+<style>
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Teacher Login — The Kinetic Pulse</title>
+<script src="tailwind-offline.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#6a1cf6",
+          "primary-container": "#ac8eff",
+          "on-primary": "#f7f0ff",
+          "surface": "#fdf3ff",
+          "surface-container": "#f3e2ff",
+          "on-surface": "#38274c",
+          "on-surface-variant": "#67537c",
+          "tertiary": "#b70047",
+          "tertiary-container": "#ff8fa3",
+          "secondary-container": "#4af8e3",
+          "outline-variant": "#bba4d2",
+        },
+        fontFamily: {
+          "headline": ["Plus Jakarta Sans"],
+          "body": ["Manrope"],
+        },
+      }
+    }
+  }
+</script>
+<style>
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: #16052a;  /* deep dark — opposite of student's light */
+    color: #f7f0ff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Animated grid background ── */
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-image:
+      linear-gradient(rgba(160, 125, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(160, 125, 255, 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    animation: gridShift 20s linear infinite;
+  }
+  @keyframes gridShift {
+    from { background-position: 0 0; }
+    to   { background-position: 48px 48px; }
+  }
+
+  /* ── Dark orbs ── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.25;
+    animation: driftDark 14s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 { width: 600px; height: 600px; background: #6a1cf6; top: -150px; right: -150px; animation-delay: 0s; }
+  .orb-2 { width: 400px; height: 400px; background: #b70047; bottom: -100px; left: -80px; animation-delay: -5s; }
+  .orb-3 { width: 300px; height: 300px; background: #4af8e3; top: 50%; left: 30%; animation-delay: -10s; }
+
+  @keyframes driftDark {
+    0%   { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-20px, 25px) scale(1.06); }
+  }
+
+  /* ── Card entrance ── */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card-enter       { animation: slideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .card-enter-late  { animation: slideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+  .card-enter-later { animation: slideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both; }
+
+  /* ── Dark glass card ── */
+  .dark-card {
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border: 1px solid rgba(160, 125, 255, 0.18);
+    border-radius: 28px;
+    box-shadow:
+      0 32px 80px rgba(0, 0, 0, 0.5),
+      0 1px 0 rgba(255,255,255,0.06) inset;
+  }
+
+  /* ── Input ── */
+  .kinetic-input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(187, 164, 210, 0.2);
+    border-radius: 14px;
+    padding: 14px 14px 14px 48px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.95rem;
+    color: #f7f0ff;
+    transition: all 0.2s ease;
+    outline: none;
+  }
+  .kinetic-input:focus {
+    background: rgba(255,255,255,0.1);
+    border-color: #ac8eff;
+    box-shadow: 0 0 0 4px rgba(160, 125, 255, 0.15);
+  }
+  .kinetic-input::placeholder { color: rgba(247,240,255,0.35); }
+
+  /* ── Button — teacher gets the rose/pink accent ── */
+  .btn-teacher {
+    width: 100%;
+    background: linear-gradient(135deg, #6a1cf6 0%, #b70047 100%);
+    color: #fff;
+    border: none;
+    border-radius: 9999px;
+    padding: 16px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 8px 28px rgba(183, 0, 71, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-teacher:hover  { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(183,0,71,0.45); }
+  .btn-teacher:active { transform: translateY(0); }
+  .btn-teacher:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+  /* ── Role tabs ── */
+  .role-tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-decoration: none;
+    color: rgba(247,240,255,0.45);
+  }
+  .role-tab.active {
+    background: linear-gradient(135deg, #6a1cf6 0%, #b70047 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(183,0,71,0.3);
+  }
+  .role-tab:not(.active):hover { background: rgba(255,255,255,0.08); color: #f7f0ff; }
+
+  .input-wrap { position: relative; }
+  .input-wrap .icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(247,240,255,0.4);
+    pointer-events: none;
+    font-size: 20px;
+  }
+
+  /* ── Badge: Admin Only ── */
+  .admin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(183, 0, 71, 0.18);
+    border: 1px solid rgba(255, 143, 163, 0.3);
+    color: #ff8fa3;
+    border-radius: 9999px;
+    padding: 4px 12px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── Avatar glow ── */
+  @keyframes teacherGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(183, 0, 71, 0.4), 0 0 32px rgba(106,28,246,0.3); }
+    50%       { box-shadow: 0 0 0 12px rgba(183, 0, 71, 0), 0 0 48px rgba(106,28,246,0.5); }
+  }
+  .teacher-avatar { animation: teacherGlow 3s ease-in-out infinite; }
+
+  /* ── Message ── */
+  .msg { display: none; font-size: 0.85rem; font-weight: 600; padding: 10px 14px; border-radius: 10px; margin-top: 12px; }
+  .msg.error   { display: block; background: rgba(180,19,64,0.2); color: #ff8fa3; border: 1px solid rgba(255,143,163,0.25); }
+  .msg.success { display: block; background: rgba(74,248,227,0.1); color: #4af8e3; border: 1px solid rgba(74,248,227,0.25); }
+
+  /* ── Security notice bar ── */
+  .security-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(106, 28, 246, 0.15);
+    border: 1px solid rgba(160,125,255,0.2);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.78rem;
+    color: rgba(247,240,255,0.6);
+    margin-bottom: 20px;
+  }
+</style>
+<link rel="stylesheet" href="/fonts.css">
+</head>
+<body>
+
+<!-- Background -->
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- Page -->
+<div class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-12">
+
+  <!-- Logo -->
+  <div class="card-enter mb-8 text-center">
+    <a href="/home.html" class="inline-flex items-center gap-3 group">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-tertiary flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform" style="background:linear-gradient(135deg,#6a1cf6,#b70047)">
+        <span class="material-symbols-outlined text-white text-xl" style="font-variation-settings:'FILL' 1;">bolt</span>
+      </div>
+      <span class="text-xl font-extrabold tracking-tighter text-white font-headline">The Kinetic Pulse</span>
+    </a>
+  </div>
+
+  <!-- Card -->
+  <div class="dark-card w-full max-w-md p-8 md:p-10 card-enter-late">
+
+    <!-- Role switcher -->
+    <div class="flex gap-1 p-1 rounded-full mb-8" style="background:rgba(255,255,255,0.05)">
+      <a href="/login-student.html" class="role-tab">🎓 Student</a>
+      <span class="role-tab active">👩‍🏫 Teacher</span>
+    </div>
+
+    <!-- Security notice -->
+    <div class="security-bar">
+      <span class="material-symbols-outlined" style="font-size:16px;color:#ac8eff;flex-shrink:0" >verified_user</span>
+      Restricted portal · Faculty &amp; Admin access only
+    </div>
+
+    <!-- Avatar -->
+    <div class="flex justify-center mb-6">
+      <div class="teacher-avatar w-20 h-20 rounded-full flex items-center justify-center" style="background:linear-gradient(135deg,#6a1cf6,#b70047)">
+        <span class="material-symbols-outlined text-4xl text-white" style="font-variation-settings:'FILL' 1;">manage_accounts</span>
+      </div>
+    </div>
+
+    <!-- Heading -->
+    <div class="text-center mb-8">
+      <div class="flex justify-center mb-3">
+        <span class="admin-badge">
+          <span class="material-symbols-outlined" style="font-size:13px">admin_panel_settings</span>
+          Faculty Portal
+        </span>
+      </div>
+      <h1 class="text-3xl font-extrabold font-headline text-white tracking-tight">Faculty Sign In</h1>
+      <p class="text-sm mt-1" style="color:rgba(247,240,255,0.5)">Access your event management dashboard</p>
+    </div>
+
+    <!-- Form -->
+    <div class="space-y-4" id="loginForm">
+
+      <!-- Employee ID -->
+      <div class="input-wrap">
+        <span class="material-symbols-outlined icon">badge</span>
+        <input id="employeeId" class="kinetic-input" type="text" placeholder="Employee / Faculty ID" autocomplete="username"/>
+      </div>
+
+      <!-- Password -->
+      <div class="input-wrap">
+        <span class="material-symbols-outlined icon">lock</span>
+        <input id="password" class="kinetic-input" type="password" placeholder="Password" autocomplete="current-password"/>
+        <button type="button" id="togglePwd" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:rgba(247,240,255,0.4);">
+          <span class="material-symbols-outlined" style="font-size:20px;">visibility</span>
+        </button>
+      </div>
+
+      <!-- Remember + Forgot row -->
+      <div class="flex items-center justify-between">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" id="remember" class="rounded" style="accent-color:#6a1cf6"/>
+          <span style="font-size:0.8rem;color:rgba(247,240,255,0.55)">Remember me</span>
+        </label>
+        <a href="#" style="font-size:0.8rem;font-weight:700;color:#ac8eff;" class="hover:underline">Forgot password?</a>
+      </div>
+
+      <!-- Message area -->
+      <div id="loginMsg" class="msg"></div>
+
+      <!-- Submit -->
+      <button class="btn-teacher" id="loginBtn" type="button">
+        Access Dashboard
+        <span class="material-symbols-outlined" style="font-size:20px;">admin_panel_settings</span>
+      </button>
+
+    </div>
+
+    <!-- Divider -->
+    <div class="flex items-center gap-3 my-6">
+      <div class="flex-1 h-px" style="background:rgba(187,164,210,0.15)"></div>
+      <span style="font-size:0.72rem;color:rgba(247,240,255,0.3);font-weight:700;text-transform:uppercase;letter-spacing:0.1em">or</span>
+      <div class="flex-1 h-px" style="background:rgba(187,164,210,0.15)"></div>
+    </div>
+
+    <!-- Contact admin -->
+    <p class="text-center" style="font-size:0.85rem;color:rgba(247,240,255,0.4)">
+      Need access? 
+      <a href="mailto:admin@campus.edu" style="font-weight:700;color:#ac8eff;" class="hover:underline">Contact IT Admin →</a>
+    </p>
+
+  </div>
+
+  <!-- Footer note -->
+  <p class="card-enter-later mt-6 text-xs text-center" style="color:rgba(247,240,255,0.25)">
+    © 2024 The Kinetic Pulse · Neon Campus · Faculty access is logged and monitored
+  </p>
+
+</div>
+
+<script>
+  // ── Toggle password visibility ──────────────────────────────────────────────
+  const toggleBtn = document.getElementById('togglePwd');
+  const pwdInput  = document.getElementById('password');
+  toggleBtn.addEventListener('click', () => {
+    const isText = pwdInput.type === 'text';
+    pwdInput.type = isText ? 'password' : 'text';
+    toggleBtn.querySelector('span').textContent = isText ? 'visibility' : 'visibility_off';
+  });
+
+  // ── Enter key submits ───────────────────────────────────────────────────────
+  document.getElementById('employeeId').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('password').addEventListener('keydown',   e => { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('loginBtn').addEventListener('click', doLogin);
+
+  function showMsg(text, type) {
+    const el = document.getElementById('loginMsg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+
+  async function doLogin() {
+    const employeeId = document.getElementById('employeeId').value.trim();
+    const password   = document.getElementById('password').value;
+    const btn        = document.getElementById('loginBtn');
+
+    if (!employeeId || !password) {
+      showMsg('⚠️  Please enter your employee ID and password.', 'error');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span style="display:inline-block;width:18px;height:18px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 0.7s linear infinite"></span> Verifying…';
+
+    try {
+      const res  = await fetch('/api/auth/teacher/login', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ employeeId, password }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        showMsg('✅  Access granted! Loading dashboard…', 'success');
+        setTimeout(() => { window.location.href = '/event.html'; }, 900);
+      } else {
+        showMsg('❌  ' + (data.message || 'Invalid credentials.'), 'error');
+        btn.disabled = false;
+        btn.innerHTML = 'Access Dashboard <span class="material-symbols-outlined" style="font-size:20px;">admin_panel_settings</span>';
+      }
+    } catch (err) {
+      showMsg('❌  Cannot reach server. Is it running?', 'error');
+      btn.disabled = false;
+      btn.innerHTML = 'Access Dashboard <span class="material-symbols-outlined" style="font-size:20px;">admin_panel_settings</span>';
+    }
+  }
+
+</script>
+
+<style>
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</body>
+</html>

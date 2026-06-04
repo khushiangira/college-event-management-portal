@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Teacher Dashboard - The Kinetic Pulse</title>
+<link href="/tailwind-offline.js" rel="stylesheet">
+<script src="tailwind-offline.js"></script>
+<link rel="stylesheet" href="fonts.css">
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-container-low": "#f9edff",
+            "tertiary-fixed-dim": "#ff7792",
+            "error-dim": "#a70138",
+            "inverse-primary": "#9d79ff",
+            "surface-bright": "#fdf3ff",
+            "secondary-fixed": "#4af8e3",
+            "primary": "#6a1cf6",
+            "primary-fixed-dim": "#a07dff",
+            "on-surface": "#38274c",
+            "on-secondary-fixed-variant": "#00655b",
+            "tertiary-container": "#ff8fa3",
+            "tertiary": "#b70047",
+            "on-tertiary-fixed-variant": "#77002b",
+            "on-tertiary": "#ffeff0",
+            "on-primary-container": "#2a0070",
+            "secondary-dim": "#005a51",
+            "surface-container": "#f3e2ff",
+            "secondary": "#00675d",
+            "on-tertiary-fixed": "#390010",
+            "on-secondary-container": "#005b51",
+            "on-secondary": "#c0fff4",
+            "tertiary-dim": "#a1003d",
+            "primary-container": "#ac8eff",
+            "primary-fixed": "#ac8eff",
+            "on-primary-fixed": "#000000",
+            "on-secondary-fixed": "#00463f",
+            "on-surface-variant": "#67537c",
+            "on-tertiary-container": "#670024",
+            "background": "#fdf3ff",
+            "surface-tint": "#6a1cf6",
+            "on-primary": "#f7f0ff",
+            "primary-dim": "#5d00e3",
+            "on-primary-fixed-variant": "#350088",
+            "inverse-on-surface": "#aa94c1",
+            "surface": "#fdf3ff",
+            "outline-variant": "#bba4d2",
+            "surface-variant": "#ebd4ff",
+            "on-error-container": "#510017",
+            "secondary-container": "#4af8e3",
+            "surface-container-highest": "#ebd4ff",
+            "inverse-surface": "#16052a",
+            "error-container": "#f74b6d",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#efdbff",
+            "error": "#b41340",
+            "outline": "#836e99",
+            "tertiary-fixed": "#ff8fa3",
+            "secondary-fixed-dim": "#33e9d5",
+            "surface-dim": "#e5caff",
+            "on-error": "#ffefef",
+            "on-background": "#38274c"
+          },
+          fontFamily: {
+            "headline": ["Plus Jakarta Sans"],
+            "body": ["Manrope"],
+            "label": ["Manrope"]
+          },
+          borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+        },
+      },
+    }
+    // 1. Check if Dark Mode was saved in the browser's memory
+      if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+           document.documentElement.classList.add('dark');
+       } else {
+           document.documentElement.classList.remove('dark');
+       }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    body {
+      font-family: 'Manrope', sans-serif;
+      background-color: #fdf3ff;
+      color: #38274c;
+    }
+    h1, h2, h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+     /* ── dark mode body ── */
+        .dark body,.dark{background:#0f0820;color:#f7f0ff;}
+        .dark .card{background:rgba(255,255,255,0.04);border-color:rgba(160,125,255,0.15);}
+        .dark .nav-header{background:rgba(15,8,32,0.85);}
+        .dark .sidebar{background:#130a22;}
+        .dark .field-value{background:rgba(255,255,255,0.06);color:#e8d8ff;}
+        .dark .section-label{color:#a07dff;}
+        .dark .toggle-bg.on{background:#6a1cf6;}
+        .dark footer{background:#130a22;}
+  </style>
+  <script>
+   async function checkAccess() {
+    try {
+        const response = await fetch('/api/auth/me');
+        const result = await response.json();
+
+        console.log("SERVER RESPONSE:", result); // 1. Check this in Console!
+
+        // If the server says "No", go to login
+        if (!response.ok || result.success === false) {
+            window.location.href = 'login-student.html';
+            return;
+        }
+
+        // 2. IMPORTANT: Check if 'user' exists before checking 'role'
+        if (!result.user) {
+            console.error("User object missing in response!");
+            return;
+        }
+
+        const role = result.user.role.toLowerCase();
+        console.log("Current Role:", role);
+
+        if (role !== 'teacher') {
+            alert("Access Denied: Teachers only!");
+            window.location.href = 'home.html';
+            return;
+        }
+
+        console.log("Access Granted to:", result.user.fullName);
+
+    } catch (err) {
+        console.error("SCRIPT CRASHED:", err);
+        // Comment out the redirect below so you can see the error!
+        // window.location.href = 'login-teacher.html'; 
+    }
+    
+}
+
+  </script>
+</head>
+<body class="min-h-screen">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-purple-50/80 dark:bg-slate-950/80 backdrop-blur-xl shadow-sm flex justify-between items-center px-8 h-20 w-full max-w-full">
+<div class="text-2xl font-extrabold tracking-tighter text-violet-800 dark:text-violet-200">The Kinetic Pulse</div>
+<div class="hidden md:flex gap-8 items-center">
+<a class="text-slate-600 dark:text-slate-400 hover:text-violet-500 font-['Plus_Jakarta_Sans'] font-medium text-sm tracking-tight transition-all duration-300" href="/home.html">Discover</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-violet-500 font-['Plus_Jakarta_Sans'] font-medium text-sm tracking-tight transition-all duration-300" href="/registration.html">My Registrations</a>
+<a class="text-violet-700 dark:text-violet-300 font-bold border-b-2 border-violet-600 pb-1 font-['Plus_Jakarta_Sans'] font-medium text-sm tracking-tight transition-all duration-300" href="/event.html">Manage Events</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-violet-500 font-['Plus_Jakarta_Sans'] font-medium text-sm tracking-tight transition-all duration-300" href="/schedule.html">Schedule</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-slate-600 hover:opacity-80 transition-all duration-300 active:scale-90">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<a href="login-student.html">
+<button class="p-2 text-slate-600 hover:opacity-80 transition-all duration-300 active:scale-90">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+</button>
+</a>
+</div>
+</nav>
+<!-- SideNavBar (Hidden on small, visible on large) -->
+<aside class="hidden lg:flex flex-col h-screen fixed left-0 top-0 pt-24 bg-purple-50 dark:bg-slate-950 h-full w-64 border-r-0 no-shadow">
+<div class="px-6 mb-8">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-container" data-icon="school">school</span>
+</div>
+<div>
+<p class="font-black text-xl text-violet-700">Pulse Portal</p>
+<p class="text-xs text-slate-500 uppercase tracking-widest font-['Manrope']">Academic Hub</p>
+</div>
+</div>
+</div>
+<div class="flex flex-col flex-1 gap-1">
+<a class="text-slate-500 dark:text-slate-400 px-6 py-3 flex items-center gap-4 hover:bg-purple-100/50 transition-colors duration-200" href="/home.html">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-['Plus_Jakarta_Sans']">Home</span>
+</a>
+<a class="bg-violet-100 dark:bg-violet-900/30 text-violet-800 dark:text-violet-200 rounded-full font-bold mx-2 px-4 py-3 flex items-center gap-4 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="event">event</span>
+<span class="font-['Plus_Jakarta_Sans']">Registration</span>
+</a>
+<a class="text-slate-500 dark:text-slate-400 px-6 py-3 flex items-center gap-4 hover:bg-purple-100/50 transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+<span class="font-['Plus_Jakarta_Sans']">Schedule</span>
+</a>
+<a class="text-slate-500 dark:text-slate-400 px-6 py-3 flex items-center gap-4 hover:bg-purple-100/50 transition-colors duration-200 mt-auto mb-4" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-['Plus_Jakarta_Sans']">Settings</span>
+</a>
+</div>
+<div class="p-6">
+<button class="w-full bg-gradient-to-br from-primary to-primary-container text-on-primary py-4 rounded-full font-bold shadow-lg hover:translate-y-[-2px] transition-all duration-300 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+        Create Event
+      </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="lg:ml-64 pt-28 px-4 md:px-8 pb-12">
+<!-- Header Section -->
+<header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-on-surface mb-2">Manage Events</h1>
+<p class="text-body-lg text-on-surface-variant max-w-xl leading-relaxed">
+          Oversee your active academic workshops, cultural festivals, and networking mixers from a single mission control.
+        </p>
+</div>
+<div class="flex gap-4">
+<div class="bg-surface-container-low px-6 py-3 rounded-xl flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="calendar_today">calendar_today</span>
+<span class="font-medium text-sm dark:text-black">Fall Semester 2024</span>
+</div>
+</div>
+</header>
+<!-- Key Metrics Grid -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+<div class="bg-surface-container-lowest p-8 rounded-lg shadow-[0px_20px_40px_rgba(56,39,76,0.06)] flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="text-on-surface-variant font-label text-xs uppercase tracking-widest">Total Registrations</span>
+<span class="material-symbols-outlined text-primary-fixed-dim" data-icon="group" style="font-variation-settings: 'FILL' 1;">group</span>
+</div>
+<div class="mt-4">
+<span class="text-5xl font-black text-on-surface">1,284</span>
+<p class="text-secondary text-sm font-bold mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-xs" data-icon="trending_up">trending_up</span>
+            +12% from last month
+          </p>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-8 rounded-lg shadow-[0px_20px_40px_rgba(56,39,76,0.06)] flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="text-on-surface-variant font-label text-xs uppercase tracking-widest">Active Events</span>
+<span class="material-symbols-outlined text-primary-fixed-dim" data-icon="bolt" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+<div class="mt-4">
+<span class="text-5xl font-black text-on-surface">14</span>
+<p class="text-on-surface-variant text-sm mt-1">4 pending approval</p>
+</div>
+</div>
+<div class="bg-primary bg-gradient-to-br from-primary to-primary-container p-8 rounded-lg shadow-[0px_20px_40px_rgba(106,28,246,0.2)] text-on-primary flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="opacity-80 font-label text-xs uppercase tracking-widest">Engagement Rate</span>
+<span class="material-symbols-outlined" data-icon="analytics" style="font-variation-settings: 'FILL' 1;">analytics</span>
+</div>
+<div class="mt-4">
+<span class="text-5xl font-black">92%</span>
+<p class="text-white/80 text-sm mt-1">Exceptional turnout</p>
+</div>
+</div>
+</section>
+<!-- Content Area / Bento Grid of Events -->
+<section>
+<div class="flex items-center justify-between mb-8">
+<h2 class="text-2xl font-bold">Upcoming Events</h2>
+<div class="flex gap-2">
+<button class="p-2 rounded-full hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined" data-icon="filter_list">filter_list</span>
+</button>
+<button class="p-2 rounded-full hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined" data-icon="grid_view">grid_view</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+<!-- Event Card 1 -->
+<article class="bg-surface-container-lowest rounded-lg overflow-hidden flex flex-col h-full group hover:shadow-[0px_20px_40px_rgba(56,39,76,0.1)] transition-all duration-300">
+<div class="relative h-48 overflow-hidden">
+<img src="talentsearch.png" alt="Cinematic shot of neon-lit auditorium stage with diverse audience members silhouetted in soft purple glow" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Cinematic shot of neon-lit auditorium stage with diverse audience members silhouetted in soft purple glow">
+<div class="absolute top-4 left-4 bg-secondary-container text-on-secondary-container px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider">
+              Workshop
+            </div>
+</div>
+<div class="p-8 flex flex-col flex-1">
+<div class="mb-4">
+<span class="text-primary font-bold text-xs">OCT 24, 2024 • 2:00 PM</span>
+<h3 class="text-xl font-bold mt-1 leading-tight dark:text-black">Quantum Physics &amp; Science workshop</h3>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant text-sm mb-6">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-base" data-icon="person">person</span>
+<span>120 Joined</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-base" data-icon="location_on">location_on</span>
+<span>Lab 402</span>
+</div>
+</div>
+<div class="mt-auto pt-6 flex items-center justify-between border-t border-surface-container-high/30">
+<div class="flex gap-2">
+<button class="p-2 text-primary hover:bg-primary-container/20 rounded-full transition-colors" title="Edit Event">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 text-error hover:bg-error-container/20 rounded-full transition-colors" title="Delete Event">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+<button class="text-primary font-bold text-sm hover:underline decoration-2 underline-offset-4">View Full Report</button>
+</div>
+</div>
+</article>
+<!-- Event Card 2 -->
+<article class="bg-surface-container-lowest rounded-lg overflow-hidden flex flex-col h-full group hover:shadow-[0px_20px_40px_rgba(56,39,76,0.1)] transition-all duration-300">
+<div class="relative h-48 overflow-hidden">
+<img src="people.png" High-energy college campus courtyard at dusk with string lights and groups of students networking and laughing" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="High-energy college campus courtyard at dusk with string lights and groups of students networking and laughing">
+<div class="absolute top-4 left-4 bg-tertiary-container text-on-tertiary-container px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider">
+              Social
+            </div>
+</div>
+<div class="p-8 flex flex-col flex-1">
+<div class="mb-4">
+<span class="text-primary font-bold text-xs">NOV 02, 2024 • 6:30 PM</span>
+<h3 class="text-xl font-bold mt-1 leading-tight dark:text-black">Faculty meet up &amp; Mutlidisplinary Seminar </h3>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant text-sm mb-6">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-base" data-icon="person">person</span>
+<span>85 Joined</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-base" data-icon="location_on">location_on</span>
+<span>The Sky Lounge</span>
+</div>
+</div>
+<div class="mt-auto pt-6 flex items-center justify-between border-t border-surface-container-high/30">
+<div class="flex gap-2">
+<button class="p-2 text-primary hover:bg-primary-container/20 rounded-full transition-colors" title="Edit Event">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 text-error hover:bg-error-container/20 rounded-full transition-colors" title="Delete Event">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+<button class="text-primary font-bold text-sm hover:underline decoration-2 underline-offset-4">View Full Report</button>
+</div>
+</div>
+</article>
+<!-- Event Card 3: "Add New" Placeholder -->
+<article class="bg-surface-container-low border-2 border-dashed border-outline-variant/30 rounded-lg flex flex-col items-center justify-center p-12 text-center group hover:bg-surface-container transition-all duration-300 cursor-pointer">
+<div class="w-16 h-16 rounded-full bg-primary-container/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+<a href="/configure.html">  
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="add_circle">add_circle</span>
+</a>
+</div>
+<h3 class="text-xl font-bold mb-2">Create New Event</h3>
+<p class="text-on-surface-variant text-sm mb-8 px-4">Start organizing your next workshop, lecture, or activity.</p>
+<button class="px-8 py-3 bg-primary text-on-primary rounded-full font-bold shadow-md hover:shadow-xl transition-all"  onclick='location.href="/configure.html"'>Launch Designer</button>
+</article>
+</div>
+</section>
+<!-- Table Section for detailed management -->
+<section class="mt-16 bg-surface-container-lowest rounded-lg shadow-[0px_20px_40px_rgba(56,39,76,0.06)] overflow-hidden">
+<div class="p-8 border-b border-surface-container">
+<h2 class="text-2xl font-bold">Event Log</h2>
+<p class="text-sm text-on-surface-variant">Detailed breakdown of past and recurring events.</p>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container-low/50 text-on-surface-variant font-label text-xs uppercase tracking-widest">
+<th class="px-8 py-4">Event Name</th>
+<th class="px-8 py-4">Category</th>
+<th class="px-8 py-4">Status</th>
+<th class="px-8 py-4">Participation</th>
+<th class="px-8 py-4 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container">
+<tr class="hover:bg-surface-bright transition-colors">
+<td class="px-8 py-6">
+<div class="font-bold text-on-surface">Digital Ethics Conference</div>
+<div class="text-xs text-on-surface-variant">Sep 12, 2024</div>
+</td>
+<td class="px-8 py-6">
+<span class="bg-secondary-container/30 text-secondary px-3 py-1 rounded-md text-xs font-bold">Academic</span>
+</td>
+<td class="px-8 py-6">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-secondary"></div>
+<span class="text-sm">Completed</span>
+</div>
+</td>
+<td class="px-8 py-6 font-mono text-sm dark:text-black">245</td>
+<td class="px-8 py-6 text-right">
+<button class="material-symbols-outlined text-outline" data-icon="more_vert">more_vert</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-bright transition-colors">
+<td class="px-8 py-6">
+<div class="font-bold text-on-surface">Cybersecurity Bootcamp</div>
+<div class="text-xs text-on-surface-variant">Recurring Weekly</div>
+</td>
+<td class="px-8 py-6">
+<span class="bg-primary-container/30 text-primary px-3 py-1 rounded-md text-xs font-bold">Technical</span>
+</td>
+<td class="px-8 py-6">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
+<span class="text-sm">Ongoing</span>
+</div>
+</td>
+<td class="px-8 py-6 font-mono text-sm dark:text-black">100</td>
+<td class="px-8 py-6 text-right">
+<button class="material-symbols-outlined text-outline" data-icon="more_vert">more_vert</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="lg:ml-64 bg-purple-50 dark:bg-slate-950 w-full py-12 px-8 flex flex-col md:flex-row justify-between items-center gap-6 border-t-0">
+<div class="text-lg font-bold text-slate-900 dark:text-slate-100">The Kinetic Pulse</div>
+<div class="flex flex-wrap justify-center gap-8">
+<a class="text-slate-500 hover:text-violet-500 font-['Manrope'] text-xs uppercase tracking-widest transition-opacity underline decoration-violet-500 decoration-2 underline-offset-4" href="#">Privacy Policy</a>
+<a class="text-slate-500 hover:text-violet-500 font-['Manrope'] text-xs uppercase tracking-widest transition-opacity underline decoration-violet-500 decoration-2 underline-offset-4" href="#">Student Handbook</a>
+<a class="text-slate-500 hover:text-violet-500 font-['Manrope'] text-xs uppercase tracking-widest transition-opacity underline decoration-violet-500 decoration-2 underline-offset-4" href="#">Contact Support</a>
+<a class="text-slate-500 hover:text-violet-500 font-['Manrope'] text-xs uppercase tracking-widest transition-opacity underline decoration-violet-500 decoration-2 underline-offset-4" href="#">University Site</a>
+</div>
+<p class="text-slate-500 font-['Manrope'] text-xs uppercase tracking-widest">© 2024 The Kinetic Pulse. Designed for the Neon Campus.</p>
+</footer>
+</body></html>

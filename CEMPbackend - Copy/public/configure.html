@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The Kinetic Pulse – Configure Event</title>
+<script src="tailwind-offline.js"></script>
+<link rel="stylesheet" href="fonts.css">
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface-container-low":"#f9edff","surface-container":"#f3e2ff",
+          "surface-container-lowest":"#ffffff","surface-container-high":"#efdbff",
+          "surface-container-highest":"#ebd4ff","primary":"#6a1cf6",
+          "primary-container":"#ac8eff","on-primary":"#f7f0ff",
+          "on-surface":"#38274c","on-surface-variant":"#67537c",
+          "outline-variant":"#bba4d2","error":"#b41340","secondary-container":"#4af8e3",
+        },
+        fontFamily:{"headline":["Plus Jakarta Sans"],"body":["Manrope"],"label":["Manrope"]},
+        borderRadius:{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},
+      },
+    },
+  }
+  // 1. Check if Dark Mode was saved in the browser's memory
+      if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+           document.documentElement.classList.add('dark');
+       } else {
+           document.documentElement.classList.remove('dark');
+       }
+</script>
+<style>
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
+  body{background-color:#fdf3ff;color:#38274c;font-family:'Manrope',sans-serif;}
+  h1,h2,h3{font-family:'Plus Jakarta Sans',sans-serif;}
+  .asymmetric-gradient{background:linear-gradient(135deg,#6a1cf6 0%,#ac8eff 100%);}
+
+  /* Drop zone */
+  #dropZone{border:2px dashed #bba4d2;border-radius:16px;height:256px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;background:rgba(249,237,255,.3);position:relative;overflow:hidden;}
+  #dropZone:hover,#dropZone.drag-over{background:rgba(243,226,255,.7);border-color:#6a1cf6;}
+  #dropZone.has-image{border-style:solid;border-color:#6a1cf6;}
+  #previewImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:14px;display:none;}
+  .dz-overlay{position:absolute;inset:0;background:rgba(56,39,76,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;opacity:0;transition:opacity .2s;color:#fff;font-weight:700;font-size:.9rem;gap:6px;}
+  #dropZone:hover .dz-overlay{opacity:1;}
+
+  /* Toast */
+  #toast{position:fixed;bottom:28px;right:28px;z-index:9999;padding:14px 20px;border-radius:14px;font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:10px;box-shadow:0 8px 32px rgba(56,39,76,.18);transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.16,1,.3,1);pointer-events:none;}
+  #toast.show{transform:translateY(0);opacity:1;}
+  #toast.success{background:#f0fff9;color:#00675d;border:1px solid #4af8e3;}
+  #toast.error{background:#fff0f3;color:#b41340;border:1px solid #ffb3c1;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+
+   /* ── dark mode body ── */
+        .dark body,.dark{background:#0f0820;color:#f7f0ff;}
+        .dark .card{background:rgba(255,255,255,0.04);border-color:rgba(160,125,255,0.15);}
+        .dark .nav-header{background:rgba(15,8,32,0.85);}
+        .dark .sidebar{background:#130a22;}
+        .dark .field-value{background:rgba(255,255,255,0.06);color:#e8d8ff;}
+        .dark .section-label{color:#a07dff;}
+        .dark .toggle-bg.on{background:#6a1cf6;}
+        .dark footer{background:#130a22;}
+</style>
+</head>
+<body class="min-h-screen">
+
+<div id="toast"></div>
+
+<!-- Nav -->
+<nav class="fixed top-0 w-full z-50 bg-purple-50/80 backdrop-blur-xl shadow-sm flex justify-between items-center px-8 h-20">
+  <div class="flex items-center gap-8">
+    <span class="text-2xl font-extrabold tracking-tighter text-violet-800">The Kinetic Pulse</span>
+    <div class="hidden md:flex gap-6 items-center">
+      <a class="font-['Plus_Jakarta_Sans'] font-medium text-sm text-slate-600 hover:text-violet-500 transition-all" href="/home.html">Discover</a>
+      <a class="font-['Plus_Jakarta_Sans'] font-medium text-sm text-slate-600 hover:text-violet-500 transition-all" href="/registration.html">My Registrations</a>
+      <a  id="manage-event-btn" style="display:none;" class="font-['Plus_Jakarta_Sans'] font-medium text-sm font-bold text-violet-700 border-b-2 border-violet-600 pb-1" href="/event.html">Manage Events</a>
+      <a class="font-['Plus_Jakarta_Sans'] font-medium text-sm text-slate-600 hover:text-violet-500 transition-all" href="/schedule.html">Schedule</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Sidebar -->
+<aside class="hidden lg:flex flex-col h-screen fixed left-0 top-0 pt-24 w-64 bg-purple-50 z-40">
+  <div class="px-6 mb-10">
+    <div class="flex items-center gap-3 mb-8">
+      <div class="w-10 h-10 rounded-full bg-violet-200 flex items-center justify-center">
+        <span class="material-symbols-outlined text-violet-800" style="font-variation-settings:'FILL' 1">school</span>
+      </div>
+      <div><p class="font-black text-xl text-violet-700">Pulse Portal</p><p class="text-xs text-slate-500">Academic Hub</p></div>
+    </div>
+    <button onclick="location.href='/configure.html'" class="w-full asymmetric-gradient text-white rounded-full py-3 font-bold shadow-lg hover:translate-y-[-2px] transition-all flex items-center justify-center gap-2">
+      <span class="material-symbols-outlined">add</span> Create Event
+    </button>
+  </div>
+  <nav class="flex flex-col gap-1">
+    <a class="text-slate-500 hover:bg-purple-100/50 px-6 py-3 flex items-center gap-4 font-['Plus_Jakarta_Sans']" href="/home.html"><span class="material-symbols-outlined">dashboard</span> Home</a>
+    <a class="bg-violet-100 text-violet-800 rounded-full font-bold mx-2 px-6 py-3 flex items-center gap-4 font-['Plus_Jakarta_Sans']" href="/registration.html"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">event</span> Registration</a>
+    <a class="text-slate-500 hover:bg-purple-100/50 px-6 py-3 flex items-center gap-4 font-['Plus_Jakarta_Sans']" href="/schedule.html"><span class="material-symbols-outlined">calendar_month</span> Schedule</a>
+  </nav>
+</aside>
+
+<!-- Main -->
+<main class="lg:pl-64 pt-24 pb-20 px-8 min-h-screen">
+<div class="max-w-5xl mx-auto">
+
+  <!-- Header -->
+  <div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <div>
+      <h1 class="text-5xl font-extrabold tracking-tight text-on-surface mb-2">Configure Event</h1>
+      <p class="text-lg text-on-surface-variant">Craft a new spark for the campus pulse.</p>
+    </div>
+    <div class="flex gap-4">
+      <button id="cancelBtn" class="px-8 py-3 rounded-full font-bold bg-surface-container-highest text-on-surface-variant hover:bg-surface-container-high transition-all">Cancel</button>
+      <button id="saveBtn" class="px-8 py-3 rounded-full font-bold asymmetric-gradient text-white shadow-xl hover:translate-y-[-2px] transition-all flex items-center gap-2">
+        <span class="material-symbols-outlined text-base">save</span> Save Event
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+    <!-- Essential Details -->
+    <div class="lg:col-span-8 bg-surface-container-lowest rounded-lg p-8 shadow-sm">
+      <h2 class="text-2xl font-bold text-on-surface mb-8">Essential Details</h2>
+      <div class="space-y-8">
+        <div>
+          <label class="block text-xs uppercase tracking-widest font-bold text-violet-600 mb-3">Event Title <span class="text-error">*</span></label>
+          <input id="eventTitle" class="w-full bg-surface-container-low border-none rounded-md px-6 py-4 focus:ring-2 focus:ring-primary text-on-surface font-body text-lg transition-all" placeholder="e.g., Quantum Computing Workshop" type="text"/>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-widest font-bold text-violet-600 mb-3">Description</label>
+          <textarea id="eventDesc" class="w-full bg-surface-container-low border-none rounded-md px-6 py-4 focus:ring-2 focus:ring-primary text-on-surface font-body transition-all" placeholder="What will students learn or experience?" rows="5"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-widest font-bold text-violet-600 mb-3">Event Category</label>
+          <div class="grid grid-cols-3 gap-3">
+            <label class="cursor-pointer"><input type="radio" name="category" value="Workshop" class="hidden peer"/><div class="peer-checked:bg-primary peer-checked:text-on-primary bg-surface-container text-on-surface-variant text-center py-3 rounded-lg font-bold text-sm transition-all">Workshop</div></label>
+            <label class="cursor-pointer"><input type="radio" name="category" value="Academic" class="hidden peer" checked/><div class="peer-checked:bg-primary peer-checked:text-on-primary bg-surface-container text-on-surface-variant text-center py-3 rounded-lg font-bold text-sm transition-all">Academic</div></label>
+            <label class="cursor-pointer"><input type="radio" name="category" value="Cultural" class="hidden peer"/><div class="peer-checked:bg-primary peer-checked:text-on-primary bg-surface-container text-on-surface-variant text-center py-3 rounded-lg font-bold text-sm transition-all">Cultural</div></label>
+            <label class="cursor-pointer"><input type="radio" name="category" value="Technical" class="hidden peer"/><div class="peer-checked:bg-primary peer-checked:text-on-primary bg-surface-container text-on-surface-variant text-center py-3 rounded-lg font-bold text-sm transition-all">Technical</div></label>
+            <label class="cursor-pointer"><input type="radio" name="category" value="Sports" class="hidden peer"/><div class="peer-checked:bg-primary peer-checked:text-on-primary bg-surface-container text-on-surface-variant text-center py-3 rounded-lg font-bold text-sm transition-all">Sports</div></label>
+            <label class="cursor-pointer"><input type="radio" name="category" value="Social" class="hidden peer"/><div class="peer-checked:bg-primary peer-checked:text-on-primary bg-surface-container text-on-surface-variant text-center py-3 rounded-lg font-bold text-sm transition-all">Social</div></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logistics -->
+    <div class="lg:col-span-4 space-y-8">
+      <div class="bg-surface-container-lowest rounded-lg p-8 shadow-sm">
+        <h2 class="text-xl font-bold text-on-surface mb-6 flex items-center gap-2"><span class="material-symbols-outlined text-primary">schedule</span> Schedule</h2>
+        <div class="space-y-5">
+          <div>
+            <label class="block text-xs uppercase tracking-widest font-bold text-violet-600 mb-2">Date <span class="text-error">*</span></label>
+            <input id="eventDate" class="w-full bg-surface-container-low border-none rounded-md px-4 py-3 focus:ring-2 focus:ring-primary text-on-surface font-body" type="date"/>
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-widest font-bold text-violet-600 mb-2">Start Time <span class="text-error">*</span></label>
+            <input id="eventTime" class="w-full bg-surface-container-low border-none rounded-md px-4 py-3 focus:ring-2 focus:ring-primary text-on-surface font-body" type="time"/>
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-widest font-bold text-violet-600 mb-2">Capacity</label>
+            <input id="eventCapacity" class="w-full bg-surface-container-low border-none rounded-md px-4 py-3 focus:ring-2 focus:ring-primary text-on-surface font-body" type="number" placeholder="100" min="1"/>
+          </div>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest rounded-lg p-8 shadow-sm">
+        <h2 class="text-xl font-bold text-on-surface mb-6 flex items-center gap-2"><span class="material-symbols-outlined text-primary">label</span> Department</h2>
+        <select id="eventDept" class="w-full bg-surface-container-low border-none rounded-md px-4 py-3 focus:ring-2 focus:ring-primary text-on-surface font-body appearance-none">
+          <option value="Architecture & Design">Architecture &amp; Design</option>
+          <option value="Computer Science">Computer Science</option>
+          <option value="Fine Arts">Fine Arts</option>
+          <option value="Social Sciences">Social Sciences</option>
+          <option value="Engineering">Engineering</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Location + Cover Image -->
+    <div class="lg:col-span-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div class="bg-surface-container-lowest rounded-lg p-8 shadow-sm">
+        <h2 class="text-xl font-bold text-on-surface mb-6 flex items-center gap-2"><span class="material-symbols-outlined text-primary">location_on</span> Venue</h2>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs uppercase tracking-widest font-bold text-violet-600 mb-2">Room / Hall <span class="text-error">*</span></label>
+            <input id="venueName" class="w-full bg-surface-container-low border-none rounded-md px-4 py-3 focus:ring-2 focus:ring-primary text-on-surface font-body" placeholder="e.g. Grand Auditorium" type="text"/>
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-widest font-bold text-violet-600 mb-2">Block / Building</label>
+            <input id="venueBlock" class="w-full bg-surface-container-low border-none rounded-md px-4 py-3 focus:ring-2 focus:ring-primary text-on-surface font-body" placeholder="e.g. Main Campus Block A" type="text"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── COVER IMAGE UPLOAD ── -->
+      <div class="bg-surface-container-lowest rounded-lg p-8 shadow-sm">
+        <h2 class="text-xl font-bold text-on-surface mb-6 flex items-center gap-2"><span class="material-symbols-outlined text-primary">image</span> Cover Image</h2>
+
+        <!-- Hidden real file input -->
+        <input type="file" id="fileInput" accept="image/*" style="display:none"/>
+
+        <!-- Drop zone -->
+        <div id="dropZone">
+          <img id="previewImg" src="" alt="preview"/>
+          <div class="dz-overlay">
+            <span class="material-symbols-outlined text-3xl">edit</span>
+            Click or drop to change
+          </div>
+          <div id="dzPlaceholder" class="flex flex-col items-center gap-2 text-center px-4">
+            <div class="w-16 h-16 rounded-full bg-violet-100 flex items-center justify-center">
+              <span class="material-symbols-outlined text-primary" style="font-size:36px">cloud_upload</span>
+            </div>
+            <p class="font-bold text-on-surface">Click or drag &amp; drop to upload</p>
+            <p class="text-sm text-on-surface-variant">JPG, PNG, WebP — max 5 MB</p>
+            <p class="text-xs text-on-surface-variant">Recommended: 1600 × 900 px</p>
+          </div>
+        </div>
+
+        <!-- File info row -->
+        <div id="fileInfo" class="mt-3 hidden flex items-center justify-between bg-surface-container-low rounded-lg px-4 py-2">
+          <span id="fileName" class="text-sm font-bold text-on-surface truncate max-w-[180px]"></span>
+          <button id="removeFile" class="text-error text-xs font-bold ml-2 hover:underline">Remove</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+  <div class="mt-12 pt-8 flex justify-end">
+    <button id="deleteDraftBtn" class="flex items-center gap-2 text-error font-bold hover:underline px-4 py-2 rounded-md hover:bg-error/5 transition-all">
+      <span class="material-symbols-outlined" style="font-size:20px">delete_forever</span> Delete Draft
+    </button>
+  </div>
+</div>
+</main>
+
+<footer class="lg:pl-64 w-full py-10 px-8 bg-purple-50 flex flex-col md:flex-row justify-between items-center gap-4">
+  <div>
+    <span class="text-base font-bold text-slate-900">The Kinetic Pulse</span>
+    <p class="text-xs uppercase tracking-widest text-slate-500 mt-1">© 2024 The Kinetic Pulse · Neon Campus</p>
+  </div>
+  <div class="flex gap-6">
+    <a class="text-xs uppercase tracking-widest text-slate-500 hover:text-violet-500 underline decoration-violet-500 decoration-2 underline-offset-4" href="#">Privacy Policy</a>
+    <a class="text-xs uppercase tracking-widest text-slate-500 hover:text-violet-500 underline decoration-violet-500 decoration-2 underline-offset-4" href="#">Contact Support</a>
+  </div>
+</footer>
+
+<script>
+// ── URL params ──────────────────────────────────────────────────────────────
+const params      = new URLSearchParams(window.location.search);
+const editEventId = params.get('id');
+
+// ── Toast ────────────────────────────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  setTimeout(() => { t.className = type; }, 3500);
+}
+
+// ── Pre-fill if editing ───────────────────────────────────────────────────────
+if (editEventId) {
+  document.querySelector('h1').textContent = 'Edit Event';
+  fetch('/api/events/' + editEventId, { credentials: 'include' })
+    .then(r => r.json())
+    .then(({ data }) => {
+      if (!data) return;
+      document.getElementById('eventTitle').value    = data.title || '';
+      document.getElementById('eventDesc').value     = data.description || '';
+      document.getElementById('eventDate').value     = (data.date || '').slice(0, 10);
+      document.getElementById('eventTime').value     = data.startTime || '';
+      document.getElementById('eventCapacity').value = data.capacity || '';
+      document.getElementById('eventDept').value     = data.department || 'Other';
+      document.getElementById('venueName').value     = data.venue?.name || '';
+      document.getElementById('venueBlock').value    = data.venue?.block || '';
+      const cat = document.querySelector('input[name="category"][value="' + data.category + '"]');
+      if (cat) cat.checked = true;
+      if (data.coverImage) {
+        document.getElementById('previewImg').src = data.coverImage;
+        document.getElementById('previewImg').style.display = 'block';
+        document.getElementById('dzPlaceholder').style.display = 'none';
+        document.getElementById('dropZone').classList.add('has-image');
+      }
+    })
+    .catch(() => showToast('Could not load event data.', 'error'));
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  IMAGE UPLOAD LOGIC
+// ════════════════════════════════════════════════════════════════════════════
+const dropZone    = document.getElementById('dropZone');
+const fileInput   = document.getElementById('fileInput');
+const previewImg  = document.getElementById('previewImg');
+const dzPlaceholder = document.getElementById('dzPlaceholder');
+const fileInfo    = document.getElementById('fileInfo');
+const fileName    = document.getElementById('fileName');
+let selectedFile  = null;
+
+// Click on drop zone → open picker
+dropZone.addEventListener('click', () => fileInput.click());
+
+// File chosen via dialog
+fileInput.addEventListener('change', () => {
+  if (fileInput.files[0]) applyFile(fileInput.files[0]);
+});
+
+// Drag events
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  if (e.dataTransfer.files[0]) applyFile(e.dataTransfer.files[0]);
+});
+
+function applyFile(file) {
+  if (!file.type.startsWith('image/')) { showToast('Only image files are allowed.', 'error'); return; }
+  if (file.size > 5 * 1024 * 1024)    { showToast('Image must be under 5 MB.', 'error'); return; }
+  selectedFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    previewImg.src = e.target.result;
+    previewImg.style.display = 'block';
+    dzPlaceholder.style.display = 'none';
+    dropZone.classList.add('has-image');
+  };
+  reader.readAsDataURL(file);
+  fileName.textContent = file.name;
+  fileInfo.classList.remove('hidden');
+  fileInfo.style.display = 'flex';
+}
+
+document.getElementById('removeFile').addEventListener('click', e => {
+  e.stopPropagation();
+  selectedFile = null;
+  fileInput.value = '';
+  previewImg.src = '';
+  previewImg.style.display = 'none';
+  dzPlaceholder.style.display = 'flex';
+  dropZone.classList.remove('has-image');
+  fileInfo.style.display = 'none';
+  fileInfo.classList.add('hidden');
+});
+
+// ════════════════════════════════════════════════════════════════════════════
+//  SAVE EVENT
+// ════════════════════════════════════════════════════════════════════════════
+document.getElementById('saveBtn').addEventListener('click', async () => {
+  const title      = document.getElementById('eventTitle').value.trim();
+  const desc       = document.getElementById('eventDesc').value.trim();
+  const date       = document.getElementById('eventDate').value;
+  const time       = document.getElementById('eventTime').value;
+  const capacity   = document.getElementById('eventCapacity').value || '100';
+  const dept       = document.getElementById('eventDept').value;
+  const venueName  = document.getElementById('venueName').value.trim();
+  const venueBlock = document.getElementById('venueBlock').value.trim();
+  const category   = document.querySelector('input[name="category"]:checked')?.value || 'Academic';
+
+  // Validate required fields
+  if (!title)     { showToast('⚠️  Event title is required.',  'error'); document.getElementById('eventTitle').focus(); return; }
+  if (!date)      { showToast('⚠️  Please pick a date.',       'error'); document.getElementById('eventDate').focus();  return; }
+  if (!time)      { showToast('⚠️  Please set a start time.',  'error'); document.getElementById('eventTime').focus();  return; }
+  if (!venueName) { showToast('⚠️  Venue name is required.',   'error'); document.getElementById('venueName').focus();  return; }
+
+  // Build FormData (handles both text fields and file upload)
+  const fd = new FormData();
+  fd.append('title',       title);
+  fd.append('description', desc);
+  fd.append('date',        date);
+  fd.append('startTime',   time);
+  fd.append('department',  dept);
+  fd.append('category',    category);
+  fd.append('venueName',   venueName);
+  fd.append('venueBlock',  venueBlock);
+  fd.append('capacity',    capacity);
+  if (selectedFile) fd.append('coverImage', selectedFile);
+
+  // Show spinner
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Saving…';
+
+  try {
+    const url    = editEventId ? '/api/events/' + editEventId : '/api/events';
+    const method = editEventId ? 'PUT' : 'POST';
+    // Do NOT set Content-Type — browser does it with multipart boundary
+    const res  = await fetch(url, { method, credentials: 'include', body: fd });
+    const data = await res.json();
+
+    if (data.success) {
+      showToast('✅  Event saved! Going to schedule…', 'success');
+      setTimeout(() => { window.location.href = '/schedule.html'; }, 1400);
+    } else {
+      showToast('❌  ' + (data.message || 'Failed to save.'), 'error');
+      btn.disabled = false;
+      btn.innerHTML = '<span class="material-symbols-outlined text-base">save</span> Save Event';
+    }
+  } catch {
+    showToast('❌  Cannot reach server. Is it running?', 'error');
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined text-base">save</span> Save Event';
+  }
+});
+
+// Cancel
+document.getElementById('cancelBtn').addEventListener('click', () => { window.location.href = '/event.html'; });
+
+// Delete Draft
+document.getElementById('deleteDraftBtn').addEventListener('click', async () => {
+  if (!editEventId) { window.location.href = '/event.html'; return; }
+  if (!confirm('Permanently delete this event?')) return;
+  try {
+    const res  = await fetch('/api/events/' + editEventId, { method: 'DELETE', credentials: 'include' });
+    const data = await res.json();
+    if (data.success) { showToast('Event deleted.', 'success'); setTimeout(() => { window.location.href = '/event.html'; }, 1000); }
+    else showToast('❌  ' + data.message, 'error');
+  } catch { showToast('❌  Server error.', 'error'); }
+});
+</script>
+</body>
+</html>
